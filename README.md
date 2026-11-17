@@ -26,6 +26,8 @@ Two product directions were chosen for deep development:
 - [Leeds MSc brainstorm](docs/02-ideas/leeds-msc-brainstorm.md) (more ideas, data sources)
 - Propel HealthTech is an accelerator to apply to, not a customer. See the Notion hub (private) for the research and plan.
 
+**Project folders (planning only, no code):** [carewell/](carewell/README.md), [burnout-radar/](burnout-radar/README.md), [shared-core/](shared-core/README.md). Each has architecture, a development plan and a design language. Both products are to be pitched to Propel HealthTech; see [Propel plan](docs/07-business/propel-healthtech-application-plan.md).
+
 ## 2. How to read this folder
 
 | Folder | Contents | Read if you are |

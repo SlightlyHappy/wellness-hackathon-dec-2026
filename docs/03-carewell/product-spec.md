@@ -52,7 +52,11 @@ Core failure: support depends on the carer recognising themselves as a carer, fi
 | F8 | Privacy proof | Drill-down below minimum group size refused with explanation | P1 |
 | F9 | Evaluation panel | Extraction accuracy and calibration from the held-out synthetic set | P1 |
 | F10 | Carer triage traffic light | Rules (not the LLM) assign a green, amber or red tier from the extracted fields; each tier gives tailored next steps; red shows crisis resources and, only if the carer opted in, alerts a named contact. Pattern borrowed from the Leeds eRAPID programme. See [triage design](triage-traffic-light.md) | P0 (tier and explanation), P1 (history chart, council tier shares) |
-| F11 | Care-setting handover pack | One-page structured summary from the carer's own log for admission, discharge or a new GP, with consent. See [Leeds brainstorm](../02-ideas/leeds-msc-brainstorm.md) idea L12 | P2 stretch |
+| F11 | Care-setting handover pack (L12) | One-page structured summary from the carer's own log for admission, discharge or a new GP, with consent; every line cites a source entry. See [Leeds brainstorm](../02-ideas/leeds-msc-brainstorm.md) | R1 (P2 stretch on the hackathon day) |
+| F12 | Carer-inclusive economic evidence module (L11) | Aggregate, consented carer time and carer outcomes give commissioners cost scenarios from a health and social care or societal perspective; the report checker (L14) reviews every report; causal claims go through the DAG engine | R1 |
+| F13 | Carer-strain forecasting (L13) | Predict crisis events from tier history to prioritise human support. Needs real outcome data, ethics approval, TRIPOD-style reporting, external validation, fairness analysis | R3 |
+
+Project architecture, development plan and design language: [carewell/](../../carewell/README.md).
 
 ### 4.2 Post-hackathon roadmap
 

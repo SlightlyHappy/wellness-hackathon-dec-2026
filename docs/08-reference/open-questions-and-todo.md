@@ -49,6 +49,10 @@ Owner column to be filled. Dates relative to the event on 2026-12-05. Today is 2
 | T13 | Draft triage tier thresholds and add a tier label to each of the 30 evaluation notes (T4) | Threshold table plus labelled set | 2026-11-28 | |
 | T14 | Review tier design with a carers' centre worker or clinician; list crisis resources by nation | Review notes | 2026-11-28 | |
 | T15 | Draw the two example DAGs (no-meeting Wednesday; carer's leave) with a domain expert; verify dagitty and Python options | DAG diagrams plus adjustment sets | 2026-11-28 | |
+| T17 | Choose which project is built first once code is allowed (Carewell or Burnout Radar) | Decision note | 2026-11-21 | |
+| T18 | Email Propel (HIYH) to ask the next window, company requirement and what counts as NHS traction | Sent email, reply logged | 2026-11-21 | |
+| T19 | Review the three architecture docs and design languages; approve or change the proposed ADRs | ADR status updated | 2026-11-28 | |
+| T20 | Check licences: carer outcome instruments, reporting checklists (STROBE, TRIPOD, economic), typefaces | Licence table | 2026-12-15 | |
 | T16 | Decide whether L11 (carer-inclusive economic evidence) and L12 (handover pack) enter the pitch | Decision note | 2026-11-30 | |
 
 ## 4. Risks watchlist
@@ -66,6 +70,7 @@ Owner column to be filled. Dates relative to the event on 2026-12-05. Today is 2
 - Add a dated changelog line below for every substantive change.
 
 ### Changelog
+- 2026-11-17 (later): Adopted L11 to L14 (F11 to F13, B14, shared-core report-checker). Created project folders carewell/, burnout-radar/, shared-core/ with architecture, development plan and design language (docs only; no code until the hackathon rule question is settled). Added Propel plan doc and tasks T17 to T20.
 - 2026-11-17: Added F10 carer triage traffic light and B13 DAG-first impact evaluator (designs, product specs, runbook scope tiers). Added Leeds MSc brainstorm (ideas L1 to L14). New tasks T13 to T16.
 - 2026-11-10: D1 decided: Option C, unified and Carewell-led. Fallback rule: if team is under 3 by 2026-11-21, drop to Option A.
 - 2026-11-10: Initial documentation set created (event, ideas, Carewell, Burnout Radar, research, governance, business, reference).

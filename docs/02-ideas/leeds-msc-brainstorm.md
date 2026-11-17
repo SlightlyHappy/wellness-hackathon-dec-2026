@@ -16,6 +16,8 @@ Status: brainstorm. Nothing is built. Scores are judgement [A].
 | L1 | Carer triage traffic light (eRAPID-style tiers) | Carewell feature F10. See [design](../03-carewell/triage-traffic-light.md) |
 | L3 | DAG-first impact evaluator | Burnout Radar feature B13. See [design](../04-burnout/dag-first-impact-evaluator.md) |
 
+Also adopted on 2026-11-17 (planning, not built): **L11** carer-inclusive economic evidence (Carewell F12, R1), **L12** care-setting handover pack (F11, R1), **L13** carer-strain forecasting (F13, R3 only), **L14** reporting-checklist copilot (shared-core `report-checker`, Burnout Radar B14, used by Carewell F12). Designs: [Carewell architecture](../../carewell/docs/architecture.md), [Burnout Radar architecture](../../burnout-radar/docs/architecture.md), [shared core](../../shared-core/docs/shared-core-spec.md).
+
 ## 2. What the course gives us
 
 | Theme | Why it matters |
