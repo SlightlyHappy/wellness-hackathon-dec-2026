@@ -53,9 +53,9 @@ Kick-off 10:30, hacking 11:00, submission 16:30.
 
 | Tier | Feature | Cut if behind at |
 |---|---|---|
-| **Must (P0)** | Voice or text note in, structured care log out; strain indicator with explanation; support suggestions with reasons; council aggregate view with suppression | never |
-| **Should (P1)** | Pre-filled carer's-assessment request; employer aggregate view; privacy proof (drill-down refused); eval chart | G1 |
-| **Could (P2)** | Multilevel model forecast; policy-lever simulator; multi-language; wearable import | G1 |
+| **Must (P0)** | Voice or text note in, structured care log out; strain indicator with explanation; **traffic-light tier from rules (F10)**; support suggestions with reasons; council aggregate view with suppression | never |
+| **Should (P1)** | Pre-filled carer's-assessment request; employer aggregate view; privacy proof (drill-down refused); eval chart; tier-over-time chart; **DAG-first evaluation view, lite (B13)** | G1 |
+| **Could (P2)** | Multilevel model forecast; policy-lever simulator; multi-language; wearable import; editable DAG; care-setting handover pack (F11) | G1 |
 | **Won't (today)** | Real integrations (NHS, DWP, HR systems), authentication hardening, payments | n/a |
 
 ## 5. Environment and tooling checklist

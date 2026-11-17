@@ -56,6 +56,7 @@ Employers learn about burnout when people resign or go off sick. Standard annual
 | B10 | Governance dashboard | Group-size policy, collection scope, audit log of org queries, DPIA link | P0 |
 | B11 | Evaluation module | ITS / DiD for interventions (e.g., "no-meeting Wednesday") with pre-registered outcomes | P2 |
 | B12 | Working-carer module (unified option) | Aggregate estimate of carers in workforce (self-declared, opt-in), Carer's Leave uptake, flexible-working take-up | P1 |
+| B13 | DAG-first impact evaluator | Before any intervention effect is shown, the user states the question (PICOT), draws and locks a causal diagram, and the tool suggests the adjustment set and warns about mediators, colliders, unmeasured confounding and the Table 2 fallacy. See [design](dag-first-impact-evaluator.md) | P1 lite (pre-built DAG, warnings), P2 (editor, locked log) |
 
 ### 4.3 Explicitly not built
 
@@ -112,6 +113,7 @@ Competitor landscape is not yet researched [U]. Do not make comparative claims u
 | Quality | Reliability (alpha/omega) of pulse scale; ICC for group aggregation | See [validation plan](../05-research/evaluation-and-validation-plan.md) |
 | Outcome | Change in group-level exhaustion after interventions | ITS/DiD |
 | Business | Absence days, voluntary attrition in treated vs. comparison groups | Over 6 to 12 months |
+| Evidence quality | Share of intervention evaluations with a locked DAG, a comparison group and a sensitivity analysis | Supports B13 |
 
 ## 9. Risks
 

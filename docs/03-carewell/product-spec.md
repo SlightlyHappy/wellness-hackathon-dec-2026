@@ -51,6 +51,8 @@ Core failure: support depends on the carer recognising themselves as a carer, fi
 | F7 | Employer aggregate view | Workforce carer-load and policy levers; same privacy engine | P1 |
 | F8 | Privacy proof | Drill-down below minimum group size refused with explanation | P1 |
 | F9 | Evaluation panel | Extraction accuracy and calibration from the held-out synthetic set | P1 |
+| F10 | Carer triage traffic light | Rules (not the LLM) assign a green, amber or red tier from the extracted fields; each tier gives tailored next steps; red shows crisis resources and, only if the carer opted in, alerts a named contact. Pattern borrowed from the Leeds eRAPID programme. See [triage design](triage-traffic-light.md) | P0 (tier and explanation), P1 (history chart, council tier shares) |
+| F11 | Care-setting handover pack | One-page structured summary from the carer's own log for admission, discharge or a new GP, with consent. See [Leeds brainstorm](../02-ideas/leeds-msc-brainstorm.md) idea L12 | P2 stretch |
 
 ### 4.2 Post-hackathon roadmap
 
@@ -106,6 +108,7 @@ Goal: a transparent, defensible "load" signal, not a diagnosis.
 - **Drivers (weekly):** sleep disruption; unplanned work impact; time since last break; help-seeking language; social isolation; financial strain; incident count in cared-for person.
 - **Model (hackathon):** ordinal model with fixed, documented weights (a clear baseline); show each driver's contribution; confidence band from bootstrap or Bayesian credible interval on synthetic calibration.
 - **Output language:** "Your load this week looks higher than your usual", not "you are burnt out". Actions offered are about support, not labels.
+- **From score to action:** the load signal feeds the four-tier traffic light in [triage-traffic-light.md](triage-traffic-light.md) (F10). The indicator is a **measurement**, not a causal model; do not explain its weights as causes (Table 2 fallacy).
 - **Calibration target (pilot):** agreement with short-form Zarit (ZBI-7/ZBI-12 families have the strongest support in the literature we found [V-2nd]); report AUC with caveats, not accuracy.
 
 ## 7. Support finder: design

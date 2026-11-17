@@ -46,6 +46,10 @@ Owner column to be filled. Dates relative to the event on 2026-12-05. Today is 2
 | T10 | Business model spreadsheet (parameters, sensitivity) | Spreadsheet | 2026-12-01 | |
 | T11 | Dry-run the 5.5-hour plan on paper | Revised plan | 2026-12-03 | |
 | T12 | Logistics: tickets, travel, kit | Checklist done | 2026-12-04 | |
+| T13 | Draft triage tier thresholds and add a tier label to each of the 30 evaluation notes (T4) | Threshold table plus labelled set | 2026-11-28 | |
+| T14 | Review tier design with a carers' centre worker or clinician; list crisis resources by nation | Review notes | 2026-11-28 | |
+| T15 | Draw the two example DAGs (no-meeting Wednesday; carer's leave) with a domain expert; verify dagitty and Python options | DAG diagrams plus adjustment sets | 2026-11-28 | |
+| T16 | Decide whether L11 (carer-inclusive economic evidence) and L12 (handover pack) enter the pitch | Decision note | 2026-11-30 | |
 
 ## 4. Risks watchlist
 
@@ -62,5 +66,6 @@ Owner column to be filled. Dates relative to the event on 2026-12-05. Today is 2
 - Add a dated changelog line below for every substantive change.
 
 ### Changelog
+- 2026-11-17: Added F10 carer triage traffic light and B13 DAG-first impact evaluator (designs, product specs, runbook scope tiers). Added Leeds MSc brainstorm (ideas L1 to L14). New tasks T13 to T16.
 - 2026-11-10: D1 decided: Option C, unified and Carewell-led. Fallback rule: if team is under 3 by 2026-11-21, drop to Option A.
 - 2026-11-10: Initial documentation set created (event, ideas, Carewell, Burnout Radar, research, governance, business, reference).

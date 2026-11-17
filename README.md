@@ -18,7 +18,13 @@ Two product directions were chosen for deep development:
 | **Carewell** | AI co-pilot that turns an unpaid carer's messy daily reality into a structured care log, a burnout early-warning, and the right UK support, pre-filled. | Local authorities, NHS trusts, carers' organisations, employers | Care |
 | **Burnout Radar** (working title) | Privacy-first workforce burnout platform. Private coaching for individuals, anonymised aggregate organisational signals for HR, mapped to legal stress-risk duties. | Employers (HR, occupational health, health and safety) | Mind |
 
-The recommended hackathon framing is to **unify them around working carers** (people who juggle paid work and unpaid care). See [02-ideas/strategy-decision.md](docs/02-ideas/strategy-decision.md). This is a recommendation, not a decision. It needs the team's call.
+**Decided 2026-11-10: Option C, unified and Carewell-led.** The pitch is built around **working carers** (people who juggle paid work and unpaid care). See [02-ideas/strategy-decision.md](docs/02-ideas/strategy-decision.md). Fallback: if the team is under 3 by 2026-11-21, drop to Carewell only.
+
+**Added 2026-11-17** (from the Leeds MSc course material):
+- [Carer triage traffic light](docs/03-carewell/triage-traffic-light.md) (Carewell F10)
+- [DAG-first impact evaluator](docs/04-burnout/dag-first-impact-evaluator.md) (Burnout Radar B13)
+- [Leeds MSc brainstorm](docs/02-ideas/leeds-msc-brainstorm.md) (more ideas, data sources)
+- Propel HealthTech is an accelerator to apply to, not a customer. See the Notion hub (private) for the research and plan.
 
 ## 2. How to read this folder
 
