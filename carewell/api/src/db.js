@@ -129,6 +129,8 @@ CREATE TABLE IF NOT EXISTS sync_runs (
 
 // Columns added after the first release of the schema.
 const EXTRA_COLUMNS = [
+  ['oauth_states', 'code_verifier', 'TEXT'],
+  ['oauth_connections', 'provider_user_id', 'TEXT'],
   ['biometric_daily', 'spo2_avg', 'REAL'],
   ['biometric_daily', 'respiratory_rate', 'REAL'],
   ['biometric_daily', 'skin_temp_c', 'REAL'],

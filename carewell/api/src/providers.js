@@ -1,4 +1,12 @@
+import { createHash, createHmac, randomBytes } from 'node:crypto'
+
 const DAY_MS = 86_400_000
+
+export function createPkce() {
+  const verifier = randomBytes(32).toString('base64url')
+  const challenge = createHash('sha256').update(verifier).digest('base64url')
+  return { verifier, challenge }
+}
 
 function num(value) {
   if (value === undefined || value === null || value === '') return null
@@ -231,7 +239,11 @@ export function normaliseUnified(rows = []) {
 
 async function fetchOura(connection, from, to) {
   const base = process.env.OURA_API_BASE || 'https://api.ouraring.com/v2'
-  const headers = { Authorization: `Bearer ${connection.access_token}` }
+  // Oura rejects requests without a non-empty User-Agent.
+  const headers = {
+    Authorization: `Bearer ${connection.access_token}`,
+    'User-Agent': process.env.API_USER_AGENT || 'CarewellHackathon/0.2',
+  }
   const qs = new URLSearchParams({ start_date: from, end_date: to }).toString()
 
   // shortcut: first page only; Oura pages at 100+ records in a real pilot.
@@ -252,6 +264,56 @@ async function fetchOura(connection, from, to) {
     dailySpo2: spo2.data ?? [],
     dailyActivity: activity.data ?? [],
   })
+}
+
+async function fetchWithings(connection, from, to) {
+  const body = new URLSearchParams({
+    action: 'getsummary',
+    startdateymd: from,
+    enddateymd: to,
+  })
+  const res = await fetch('https://wbsapi.withings.net/v2/sleep', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${connection.access_token}`,
+      'content-type': 'application/x-www-form-urlencoded',
+    },
+    body,
+  })
+  if (!res.ok) throw new Error(`withings sleep failed: ${res.status}`)
+  const json = await res.json()
+  if (json.status !== 0) throw new Error(`withings sleep error: ${json.status}`)
+  return normaliseWithings(json)
+}
+
+async function fetchWhoop(connection, from, to) {
+  const base = process.env.WHOOP_API_BASE || 'https://api.prod.whoop.com/developer'
+  const headers = { Authorization: `Bearer ${connection.access_token}` }
+  const start = `${from}T00:00:00.000Z`
+  const end = `${to}T23:59:59.999Z`
+
+  // shortcut: up to 20 pages per collection; a pilot needs a real cursor job.
+  const pull = async (path, key) => {
+    const records = []
+    let nextToken = null
+    for (let page = 0; page < 20; page++) {
+      const qs = new URLSearchParams({ limit: '25', start, end })
+      if (nextToken) qs.set('nextToken', nextToken)
+      const res = await fetch(`${base}${path}?${qs}`, { headers })
+      if (!res.ok) throw new Error(`whoop ${path} failed: ${res.status}`)
+      const json = await res.json()
+      records.push(...(json[key] ?? []))
+      nextToken = json.next_token
+      if (!nextToken) break
+    }
+    return records
+  }
+
+  const [recovery, sleep] = await Promise.all([
+    pull('/v2/recovery', 'records'),
+    pull('/v2/activity/sleep', 'records'),
+  ])
+  return normaliseWhoop({ recovery, sleep })
 }
 
 const mock = (id) => (from, to, options) => mockDaily(id, from, to, options)
@@ -278,6 +340,8 @@ export const PROVIDERS = {
       scopes: ['daily', 'heartrate', 'spo2', 'personal'],
       clientIdEnv: 'OURA_CLIENT_ID',
       clientSecretEnv: 'OURA_CLIENT_SECRET',
+      pkce: true,
+      style: 'form',
     },
     normalise: normaliseOura,
     fetchDaily: fetchOura,
@@ -288,20 +352,40 @@ export const PROVIDERS = {
     name: 'Withings',
     kind: 'medical',
     status: 'mock-only',
+    live: true,
     capabilities: ['sleep', 'hrv', 'resting_hr', 'spo2', 'blood_pressure', 'temperature'],
+    auth: {
+      authorizeUrl: 'https://account.withings.com/oauth2_user/authorize2',
+      tokenUrl: 'https://wbsapi.withings.net/v2/oauth2',
+      scopes: ['user.info', 'user.metrics', 'user.activity', 'user.sleepevents'],
+      scopeSeparator: ',',
+      clientIdEnv: 'WITHINGS_CLIENT_ID',
+      clientSecretEnv: 'WITHINGS_CLIENT_SECRET',
+      style: 'withings',
+    },
     normalise: normaliseWithings,
+    fetchDaily: fetchWithings,
     mockDaily: mock('withings'),
-    note: 'Adapter shape ready; OAuth exchange not wired yet.',
   },
   whoop: {
     id: 'whoop',
     name: 'WHOOP',
     kind: 'strap',
     status: 'mock-only',
+    live: true,
     capabilities: ['sleep', 'hrv', 'resting_hr', 'spo2', 'temperature'],
+    auth: {
+      authorizeUrl: 'https://api.prod.whoop.com/oauth/oauth2/auth',
+      tokenUrl: 'https://api.prod.whoop.com/oauth/oauth2/token',
+      scopes: ['offline', 'read:recovery', 'read:cycles', 'read:sleep', 'read:profile'],
+      clientIdEnv: 'WHOOP_CLIENT_ID',
+      clientSecretEnv: 'WHOOP_CLIENT_SECRET',
+      // WHOOP needs client_secret_post plus form encoding.
+      style: 'form',
+    },
     normalise: normaliseWhoop,
+    fetchDaily: fetchWhoop,
     mockDaily: mock('whoop'),
-    note: 'Adapter shape ready; OAuth exchange not wired yet.',
   },
   'google-health': {
     id: 'google-health',
@@ -385,47 +469,123 @@ export function listProviders() {
   })
 }
 
-export function buildAuthorizeUrl(provider, state, redirectUri) {
+export function buildAuthorizeUrl(provider, state, redirectUri, options = {}) {
   const params = new URLSearchParams({
     response_type: 'code',
     client_id: process.env[provider.auth.clientIdEnv],
     redirect_uri: redirectUri,
-    scope: provider.auth.scopes.join(' '),
+    scope: provider.auth.scopes.join(provider.auth.scopeSeparator ?? ' '),
     state,
     ...(provider.auth.extraAuthParams ?? {}),
   })
+
+  if (provider.auth.pkce && options.codeChallenge) {
+    params.set('code_challenge', options.codeChallenge)
+    params.set('code_challenge_method', 'S256')
+  }
+
+  // Withings can auto-login a demo user, useful before anyone owns a device.
+  if (provider.id === 'withings' && process.env.WITHINGS_DEMO === 'true') {
+    params.set('mode', 'demo')
+  }
+
   return `${provider.auth.authorizeUrl}?${params.toString()}`
 }
 
-export async function exchangeCode(provider, code, redirectUri) {
+export function withingsSignature(action, clientId, secret, extra = {}) {
+  const values = [action, clientId]
+  if (extra.timestamp != null) values.push(String(extra.timestamp))
+  if (extra.nonce) values.push(extra.nonce)
+  return createHmac('sha256', secret).update(values.join(',')).digest('hex')
+}
+
+async function withingsNonce() {
+  const clientId = process.env.WITHINGS_CLIENT_ID
+  const secret = process.env.WITHINGS_CLIENT_SECRET
+  const timestamp = Math.floor(Date.now() / 1000)
   const body = new URLSearchParams({
+    action: 'getnonce',
+    client_id: clientId,
+    timestamp: String(timestamp),
+    signature: withingsSignature('getnonce', clientId, secret, { timestamp }),
+  })
+  const res = await fetch('https://wbsapi.withings.net/v2/signature', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body,
+  })
+  if (!res.ok) throw new Error(`withings nonce failed: ${res.status}`)
+  const json = await res.json()
+  if (json.status !== 0 || !json.body?.nonce) throw new Error(`withings nonce error: ${json.status}`)
+  return json.body.nonce
+}
+
+async function withingsToken(params) {
+  const clientId = process.env.WITHINGS_CLIENT_ID
+  const secret = process.env.WITHINGS_CLIENT_SECRET
+  const nonce = await withingsNonce()
+  const body = new URLSearchParams({
+    action: 'requesttoken',
+    client_id: clientId,
+    ...params,
+    nonce,
+    signature: withingsSignature('requesttoken', clientId, secret, { nonce }),
+  })
+  const res = await fetch('https://wbsapi.withings.net/v2/oauth2', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body,
+  })
+  if (!res.ok) throw new Error(`withings token failed: ${res.status}`)
+  const json = await res.json()
+  if (json.status !== 0) throw new Error(`withings token error: ${json.status}`)
+  return json.body
+}
+
+async function postToken(provider, payload) {
+  const style = provider.auth.style ?? 'form'
+  const res = await fetch(provider.auth.tokenUrl, {
+    method: 'POST',
+    headers: {
+      'content-type':
+        style === 'json' ? 'application/json' : 'application/x-www-form-urlencoded',
+    },
+    body: style === 'json' ? JSON.stringify(payload) : new URLSearchParams(payload),
+  })
+  if (!res.ok) throw new Error(`token request failed: ${res.status}`)
+  return res.json()
+}
+
+export async function exchangeCode(provider, code, redirectUri, codeVerifier) {
+  if (provider.auth.style === 'withings') {
+    return withingsToken({ grant_type: 'authorization_code', code, redirect_uri: redirectUri })
+  }
+
+  const payload = {
     grant_type: 'authorization_code',
     code,
     redirect_uri: redirectUri,
     client_id: process.env[provider.auth.clientIdEnv],
     client_secret: process.env[provider.auth.clientSecretEnv],
-  })
-  const res = await fetch(provider.auth.tokenUrl, {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body,
-  })
-  if (!res.ok) throw new Error(`token exchange failed: ${res.status}`)
-  return res.json()
+  }
+  if (codeVerifier) payload.code_verifier = codeVerifier
+  return postToken(provider, payload)
 }
 
 export async function refreshAccessToken(provider, connection) {
-  const body = new URLSearchParams({
+  if (provider.auth.style === 'withings') {
+    return withingsToken({
+      grant_type: 'refresh_token',
+      refresh_token: connection.refresh_token,
+    })
+  }
+
+  const payload = {
     grant_type: 'refresh_token',
     refresh_token: connection.refresh_token,
     client_id: process.env[provider.auth.clientIdEnv],
     client_secret: process.env[provider.auth.clientSecretEnv],
-  })
-  const res = await fetch(provider.auth.tokenUrl, {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body,
-  })
-  if (!res.ok) throw new Error(`token refresh failed: ${res.status}`)
-  return res.json()
+  }
+  if (provider.id === 'whoop') payload.scope = 'offline'
+  return postToken(provider, payload)
 }

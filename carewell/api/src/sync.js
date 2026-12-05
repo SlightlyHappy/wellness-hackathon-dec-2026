@@ -44,17 +44,20 @@ export function saveMockConnection(userId, provider) {
 }
 
 export function saveLiveConnection(userId, provider, token, scopes) {
-  const expiresAt = Number.isFinite(token.expires_in)
-    ? new Date(Date.now() + token.expires_in * 1000).toISOString()
+  const expiresIn = Number(token.expires_in)
+  const expiresAt = Number.isFinite(expiresIn)
+    ? new Date(Date.now() + expiresIn * 1000).toISOString()
     : null
   db.prepare(`
     INSERT INTO oauth_connections
-      (user_id, provider, mode, access_token, refresh_token, expires_at, scopes, connected_at)
-    VALUES (?, ?, 'live', ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+      (user_id, provider, mode, access_token, refresh_token, expires_at, scopes,
+       provider_user_id, connected_at)
+    VALUES (?, ?, 'live', ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))
     ON CONFLICT(user_id, provider) DO UPDATE SET
       mode = 'live', access_token = excluded.access_token,
       refresh_token = excluded.refresh_token, expires_at = excluded.expires_at,
-      scopes = excluded.scopes, revoked_at = NULL,
+      scopes = excluded.scopes, provider_user_id = excluded.provider_user_id,
+      revoked_at = NULL,
       connected_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
   `).run(
     userId,
@@ -63,6 +66,7 @@ export function saveLiveConnection(userId, provider, token, scopes) {
     token.refresh_token ?? null,
     expiresAt,
     scopes ?? null,
+    token.userid ?? token.user_id ?? null,
   )
 }
 
@@ -116,10 +120,10 @@ export async function syncProvider(userId, providerId, options = {}) {
   }
 }
 
-export async function finishLiveConnection(providerId, userId, code, redirectUri) {
+export async function finishLiveConnection(providerId, userId, code, redirectUri, codeVerifier) {
   const provider = PROVIDERS[providerId]
   if (!provider?.auth) throw new Error('provider has no OAuth configuration')
-  const token = await exchangeCode(provider, code, redirectUri)
+  const token = await exchangeCode(provider, code, redirectUri, codeVerifier)
   saveLiveConnection(userId, providerId, token, provider.auth.scopes.join(' '))
   return token
 }

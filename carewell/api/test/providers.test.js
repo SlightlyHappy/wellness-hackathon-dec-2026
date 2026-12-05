@@ -1,10 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash, createHmac } from 'node:crypto'
 import {
+  PROVIDERS,
+  buildAuthorizeUrl,
+  createPkce,
+  exchangeCode,
   mockDaily,
   normaliseOura,
   normaliseWhoop,
   normaliseWithings,
+  withingsSignature,
 } from '../src/providers.js'
 
 test('Oura normaliser maps sleep, oxygen and activity', () => {
@@ -123,4 +129,78 @@ test('crisis profile lowers sleep and raises resting heart rate', () => {
   const mean = (rows, key) => rows.reduce((sum, r) => sum + r[key], 0) / rows.length
   assert.ok(mean(crisis, 'sleep_minutes') < mean(stable, 'sleep_minutes'))
   assert.ok(mean(crisis, 'resting_hr') > mean(stable, 'resting_hr'))
+})
+
+test('PKCE verifier hashes to the challenge', () => {
+  const { verifier, challenge } = createPkce()
+  assert.ok(verifier.length >= 43)
+  assert.equal(challenge, createHash('sha256').update(verifier).digest('base64url'))
+})
+
+test('Withings signature signs action, client and timestamp in order', () => {
+  const expected = createHmac('sha256', 'secret')
+    .update('getnonce,client,1700000000')
+    .digest('hex')
+  assert.equal(withingsSignature('getnonce', 'client', 'secret', { timestamp: 1700000000 }), expected)
+})
+
+test('Oura authorize URL includes PKCE and space scopes', () => {
+  process.env.OURA_CLIENT_ID = 'id'
+  process.env.OURA_CLIENT_SECRET = 'secret'
+  try {
+    const url = new URL(
+      buildAuthorizeUrl(PROVIDERS.oura, 'state123', 'https://x/cb', { codeChallenge: 'chal' }),
+    )
+    assert.equal(url.searchParams.get('code_challenge'), 'chal')
+    assert.equal(url.searchParams.get('code_challenge_method'), 'S256')
+    assert.equal(url.searchParams.get('scope'), 'daily heartrate spo2 personal')
+  } finally {
+    delete process.env.OURA_CLIENT_ID
+    delete process.env.OURA_CLIENT_SECRET
+  }
+})
+
+test('Withings authorize URL uses comma-separated scopes', () => {
+  process.env.WITHINGS_CLIENT_ID = 'id'
+  process.env.WITHINGS_CLIENT_SECRET = 'secret'
+  try {
+    const url = new URL(buildAuthorizeUrl(PROVIDERS.withings, 'state123', 'https://x/cb'))
+    assert.equal(url.searchParams.get('scope'), 'user.info,user.metrics,user.activity,user.sleepevents')
+  } finally {
+    delete process.env.WITHINGS_CLIENT_ID
+    delete process.env.WITHINGS_CLIENT_SECRET
+  }
+})
+
+test('Withings token exchange gets a nonce, signs, and unwraps the body', async () => {
+  process.env.WITHINGS_CLIENT_ID = 'id'
+  process.env.WITHINGS_CLIENT_SECRET = 'secret'
+  const originalFetch = globalThis.fetch
+  const calls = []
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url: String(url), body: String(options?.body ?? '') })
+    if (String(url).includes('/v2/signature')) {
+      return new Response(JSON.stringify({ status: 0, body: { nonce: 'n1' } }), { status: 200 })
+    }
+    return new Response(
+      JSON.stringify({
+        status: 0,
+        body: { access_token: 'a', refresh_token: 'r', expires_in: 3600, userid: 'u1' },
+      }),
+      { status: 200 },
+    )
+  }
+  try {
+    const token = await exchangeCode(PROVIDERS.withings, 'code', 'https://x/cb')
+    assert.equal(token.access_token, 'a')
+    assert.equal(token.userid, 'u1')
+    assert.equal(calls.length, 2)
+    assert.match(calls[0].body, /action=getnonce/)
+    assert.match(calls[1].body, /action=requesttoken/)
+    assert.match(calls[1].body, /signature=/)
+  } finally {
+    globalThis.fetch = originalFetch
+    delete process.env.WITHINGS_CLIENT_ID
+    delete process.env.WITHINGS_CLIENT_SECRET
+  }
 })

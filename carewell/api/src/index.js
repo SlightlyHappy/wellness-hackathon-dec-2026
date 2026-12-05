@@ -8,6 +8,7 @@ import { issueToken, requireUser } from './auth.js'
 import {
   PROVIDERS,
   buildAuthorizeUrl,
+  createPkce,
   listProviders,
   normaliseUnified,
   providerConfigured,
@@ -139,15 +140,19 @@ app.post('/api/connect/:provider', requireUser, async (c) => {
 
   const state = randomBytes(16).toString('hex')
   const expiresAt = new Date(Date.now() + 10 * 60_000).toISOString()
-  db.prepare('INSERT INTO oauth_states (state, user_id, provider, expires_at) VALUES (?, ?, ?, ?)').run(
-    state,
-    userId,
-    providerId,
-    expiresAt,
-  )
+  const pkce = provider.auth?.pkce ? createPkce() : null
+  db.prepare(`
+    INSERT INTO oauth_states (state, user_id, provider, expires_at, code_verifier)
+    VALUES (?, ?, ?, ?, ?)
+  `).run(state, userId, providerId, expiresAt, pkce?.verifier ?? null)
 
   const redirectUri = `${PUBLIC_API_URL}/api/oauth/${providerId}/callback`
-  return c.json({ mode: 'live', authorizeUrl: buildAuthorizeUrl(provider, state, redirectUri) })
+  return c.json({
+    mode: 'live',
+    authorizeUrl: buildAuthorizeUrl(provider, state, redirectUri, {
+      codeChallenge: pkce?.challenge,
+    }),
+  })
 })
 
 app.get('/api/oauth/:provider/callback', async (c) => {
@@ -168,7 +173,7 @@ app.get('/api/oauth/:provider/callback', async (c) => {
 
   try {
     const redirectUri = `${PUBLIC_API_URL}/api/oauth/${providerId}/callback`
-    await finishLiveConnection(providerId, row.user_id, code, redirectUri)
+    await finishLiveConnection(providerId, row.user_id, code, redirectUri, row.code_verifier)
     await syncProvider(row.user_id, providerId, { mode: 'live' })
     return c.redirect(`${APP_URL}/?connected=${providerId}`)
   } catch (err) {
