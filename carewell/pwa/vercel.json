@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://carewell-api.bearsystems.co.uk/api/:path*"
+    }
+  ]
+}

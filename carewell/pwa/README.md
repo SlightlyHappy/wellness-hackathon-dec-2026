@@ -1,8 +1,9 @@
 # Carewell PWA
 
-**Live demo (Vercel):** https://carewell-pwa.vercel.app
+**Live demo:** https://carewell-pwa.vercel.app
 
-Fallback (home server): https://carewell.bearsystems.co.uk
+The public frontend is Vercel-only. `vercel.json` rewrites `/api/*` to the backend, so the browser
+never sees the infrastructure hostname.
 
 The prototype uses a built-in conversational responder. Enter a fictional care note, answer the follow-up, review the draft, and save it. Start a second check-in on the same device and mention the same person or topic to exercise local history.
 
@@ -16,8 +17,8 @@ production view reads only the aggregate gate.
 
 ## Server connection
 
-By default the PWA talks to `https://carewell-api.bearsystems.co.uk`. Override it with
-`?api=http://127.0.0.1:3100` or `window.CAREWELL_API_BASE`.
+On Vercel the PWA calls same-origin `/api/*`; `vercel.json` proxies it to the backend. For a local
+static server, pass `?api=http://127.0.0.1:3100` (or `window.CAREWELL_API_BASE`).
 
 On load it creates a demo session (`carer-1`), fetches `/api/biometrics` and `/api/providers`, and
 mirrors saved care logs to `/api/care-logs`. IndexedDB stays the local cache; if the API is

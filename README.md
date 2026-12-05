@@ -3,7 +3,7 @@
 **Event:** Wellness Hackathon: Build AI That Makes People Feel Better (Encode Club)
 **Date:** Saturday 5 December 2026, 10:00 to 19:00 GMT
 **Venue:** Encode Hub, 41 Pitfield Street, London N1 6DA
-**Status:** R0 build in progress (5 Dec). Backend live at https://carewell-api.bearsystems.co.uk; PWA on Vercel at https://carewell-pwa.vercel.app (home-server fallback: https://carewell.bearsystems.co.uk), wired to the API. See the [build log](docs/01-hackathon/04-build-log-2026-12-05.md). Documentation last updated 2026-12-05.
+**Status:** R0 build in progress (5 Dec). Backend live at https://carewell-api.bearsystems.co.uk; public frontend on Vercel at https://carewell-pwa.vercel.app, wired to the API. See the [build log](docs/01-hackathon/04-build-log-2026-12-05.md). Documentation last updated 2026-12-05.
 
 This folder is the single source of truth for the hackathon: what the event is, what we are building, how it works, why it is credible scientifically, how it makes money, and how we keep it lawful and safe.
 

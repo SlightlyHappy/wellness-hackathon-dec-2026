@@ -1,5 +1,7 @@
 const params = new URLSearchParams(location.search);
-const base = (params.get('api') || window.CAREWELL_API_BASE || 'https://carewell-api.bearsystems.co.uk').replace(/\/$/, '');
+// On Vercel, /api/* is rewritten to the backend, so the browser only ever sees the Vercel origin.
+// For a local static server, pass ?api=http://127.0.0.1:3100.
+const base = (params.get('api') || window.CAREWELL_API_BASE || '').replace(/\/$/, '');
 const tokenKey = 'carewell.token';
 const userKey = 'carewell.user';
 let token = read(tokenKey);
