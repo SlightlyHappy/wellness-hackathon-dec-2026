@@ -25,6 +25,21 @@ test('responds to a request for medical advice with a fixed boundary', () => {
   assert.match(result.reply, /qualified health professional/i);
 });
 
+test('a backdated log is tiered against the week it describes', () => {
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const day = sevenDaysAgo.toISOString().slice(0, 10);
+  const entry = createLog({
+    care: 'Covered Dad’s care around a missed shift.',
+    context: 'Also worried about money and barely slept.',
+    occurredOn: day,
+    factors: ['unplanned_work_impact', 'sleep_disrupted', 'financial_pressure'],
+    safetyFlags: [],
+  });
+  assert.equal(entry.tier.code, 'yellow2');
+  assert.equal(entry.tier.rule, 'R2');
+});
+
 test('common words alone do not count as relevant history', () => {
   const past = [{ care: 'I was with Mum at lunch.', context: '' }];
   assert.deepEqual(relevantLogs('I was with Dad at hospital.', past), []);

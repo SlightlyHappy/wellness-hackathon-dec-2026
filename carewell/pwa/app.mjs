@@ -122,6 +122,7 @@ async function enterApp() {
   const userId = api.currentUserId() || account?.persona || 'carer-1';
   api.usePersona(userId);
   useStore(userId);
+  try { localStorage.setItem('carewell.store', userId); } catch { /* ignore */ }
   $('#site').hidden = true;
   $('#app').hidden = false;
   document.body.classList.add('in-app');
@@ -203,7 +204,10 @@ async function continueAccount() {
 
 function signOut() {
   api.signOut();
-  try { localStorage.removeItem(demoKey); } catch { /* ignore */ }
+  try {
+    localStorage.removeItem(demoKey);
+    localStorage.removeItem('carewell.store');
+  } catch { /* ignore */ }
   turns = [];
   modelMessages = [];
   savedLogs = [];
@@ -340,7 +344,6 @@ function renderHistory() {
       remove.disabled = true;
       try {
         await deleteLog(log.id);
-        api.deleteCareLog(log.id).catch(() => {});
         savedLogs = savedLogs.filter((item) => item.id !== log.id);
         renderHistory();
         renderTier();
@@ -396,39 +399,25 @@ function renderSignals(data) {
   signals.hidden = rows.length === 0;
 }
 
-function mergeLogs(local, remote) {
-  const byId = new Map();
-  for (const log of [...local, ...remote]) {
-    if (log?.id) byId.set(log.id, log);
-  }
-  return [...byId.values()].sort((first, second) => String(second.savedAt).localeCompare(String(first.savedAt)));
-}
-
 async function loadServer() {
   try {
-    const [bio, catalogue, remote] = await Promise.all([
+    // Only synthetic device signals and the provider catalog come from the API.
+    // Care logs never leave this browser.
+    const [bio, catalogue] = await Promise.all([
       api.biometrics(),
       api.providers(),
-      api.careLogs(),
     ]);
     renderSignals(bio);
     providers = catalogue.providers ?? [];
     const total = providers.length;
     const liveCount = providers.filter((provider) => provider.mode === 'live').length;
-    serverStatus.textContent = 'Synced';
-    serverStatus.title = `${total} device types${liveCount ? `, ${liveCount} live` : ', demo data'}`;
+    serverStatus.textContent = 'Signals ready';
+    serverStatus.title = `${total} device types${liveCount ? `, ${liveCount} live` : ', demo data'}. Synthetic device data only; your care logs stay on this device.`;
     serverStatus.dataset.state = 'online';
-    const merged = mergeLogs(savedLogs, remote.logs || []);
-    if (merged.length !== savedLogs.length) {
-      savedLogs = merged;
-      await Promise.all(merged.map((log) => saveLog(log).catch(() => {})));
-      renderHistory();
-      renderTier();
-    }
     renderDevices();
   } catch {
     serverStatus.textContent = 'Local only';
-    serverStatus.title = 'Server sync is unavailable. Records still save on this device.';
+    serverStatus.title = 'Device signals are unavailable. Your care logs still save on this device.';
     serverStatus.dataset.state = 'offline';
   }
 }
@@ -686,10 +675,7 @@ logForm.addEventListener('submit', async (event) => {
     renderHistory();
     renderTier();
     startCheckIn(true);
-    status.textContent = 'Care log saved on this device.';
-    api.saveCareLog(log)
-      .then(() => { status.textContent = 'Care log saved on this device and synced to the server.'; })
-      .catch(() => { status.textContent = 'Care log saved on this device. Server sync is unavailable.'; });
+    status.textContent = 'Care log saved on this device. Care logs are never uploaded.';
   } catch {
     status.textContent = 'This browser could not save the log. Your draft is still here.';
   } finally {
@@ -722,14 +708,13 @@ function loadConsent() {
 $('#sign-out').addEventListener('click', signOut);
 
 $('#clear-data').addEventListener('click', async () => {
-  if (!window.confirm('Delete every care log on this device and on the server? This cannot be undone.')) return;
+  if (!window.confirm('Delete every care log in this browser? This cannot be undone.')) return;
   const ids = savedLogs.map((log) => log.id);
   savedLogs = [];
   await Promise.all(ids.map((id) => deleteLog(id).catch(() => {})));
-  await Promise.all(ids.map((id) => api.deleteCareLog(id).catch(() => {})));
   renderHistory();
   renderTier();
-  toast('All care logs deleted.');
+  toast('All care logs deleted from this browser.');
 });
 
 /* ---------- install ---------- */

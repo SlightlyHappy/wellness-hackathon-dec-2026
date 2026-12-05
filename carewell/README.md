@@ -9,6 +9,7 @@ An AI co-pilot for unpaid carers. A carer speaks or types a note and gets a stru
 | Document | What it covers |
 |---|---|
 | [Architecture](docs/architecture.md) | Components, release scope, contracts, data model additions, deployment |
+| [Carer evidence reports](docs/carer-evidence-reports.md) | UK assessment and payment routes, personal report workflow and model hosting |
 | [Development plan](docs/development-plan.md) | Releases, epics, tickets, testing, definition of done, timeline |
 | [Design language](docs/design-language.md) | Principles, voice, colour, type, components, accessibility |
 | [Product spec](../docs/03-carewell/product-spec.md) | Problem, users, features F1 to F13 |

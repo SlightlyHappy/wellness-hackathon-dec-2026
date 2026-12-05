@@ -21,10 +21,6 @@ function write(key, value) {
   }
 }
 
-export function serverUrl() {
-  return base;
-}
-
 export function hasSession() {
   return Boolean(token);
 }
@@ -92,11 +88,6 @@ export async function connect(persona = defaultPersona()) {
   return session;
 }
 
-export async function me() {
-  await connect();
-  return authed('/api/me');
-}
-
 export async function biometrics() {
   await connect();
   return authed('/api/biometrics');
@@ -113,32 +104,4 @@ export async function connectProvider(providerId) {
 export async function providers() {
   await connect();
   return authed('/api/providers');
-}
-
-export async function saveCareLog(log) {
-  await connect();
-  return authed('/api/care-logs', {
-    method: 'POST',
-    body: JSON.stringify({
-      id: log.id,
-      care: log.care,
-      context: log.context,
-      occurredOn: log.occurredOn,
-      capturedOn: log.capturedOn,
-      savedAt: log.savedAt,
-      factors: log.factors,
-      safetyFlags: log.safetyFlags,
-      tier: log.tier,
-    }),
-  });
-}
-
-export async function careLogs() {
-  await connect();
-  return authed('/api/care-logs');
-}
-
-export async function deleteCareLog(id) {
-  await connect();
-  return authed(`/api/care-logs/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }

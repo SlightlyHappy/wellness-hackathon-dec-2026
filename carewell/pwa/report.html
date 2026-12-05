@@ -2,236 +2,76 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f4f5f1">
+  <title>Care evidence report · Carewell</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="icon" type="image/png" href="/icon-192.png">
-  <title>Carewell · Care summary</title>
-  <style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #0b3b2b; background: #f4f5f1; line-height: 1.5; }
-    * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    body { margin: 0; }
-    header, main { width: min(100% - 2rem, 48rem); margin-inline: auto; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 1.3rem; }
-    a { color: #0b5c3d; text-underline-offset: .22em; }
-    .brand { font-size: 1.22rem; font-weight: 750; text-decoration: none; }
-    .pill { display: inline-block; padding: .18rem .55rem; border-radius: 999px; background: #f4eadd; color: #6b4700; font-size: .78rem; font-weight: 700; }
-    .intro { padding: 1rem 0 1.1rem; }
-    h1, h2, h3, p { margin: 0; }
-    h1 { font: 500 clamp(2rem, 7vw, 3.2rem)/1.05 Georgia, serif; letter-spacing: -.045em; }
-    h2 { font: 500 1.4rem/1.2 Georgia, serif; }
-    h3 { font-size: .98rem; }
-    .intro p, .small { color: #55625d; }
-    .intro p { margin-top: .55rem; }
-    .card { background: #fffdf8; border: 1px solid #dbe0d8; border-radius: 1.15rem; padding: clamp(1rem, 3vw, 1.4rem); margin-bottom: 1rem; }
-    .log { border-top: 1px solid #dbe0d8; padding-block: .9rem; }
-    .log:first-child { border-top: 0; padding-top: 0; }
-    .log p { margin-top: .35rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .log .meta { color: #55625d; font-size: .84rem; }
-    .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
-    .tag { border: 1px solid #dbe0d8; border-radius: 999px; padding: .12rem .5rem; font-size: .78rem; color: #55625d; }
-    .tag.tier { background: #e0f3e7; color: #0b5c3d; font-weight: 650; }
-    .tag.alert { background: #fce1de; border-color: #e8b4ae; color: #6f1510; font-weight: 650; }
-    #signal-list { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem 1rem; margin: .8rem 0 .3rem; }
-    #signal-list dt { color: #55625d; }
-    #signal-list dd { margin: 0; font-weight: 650; text-align: right; }
-    .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 2rem; }
-    button, .button { min-height: 44px; padding: .55rem 1rem; border: 1px solid transparent; border-radius: .6rem; background: #0b5c3d; color: #fff; font: inherit; font-weight: 650; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-    .button.secondary { background: transparent; color: #0b5c3d; border-color: #879d92; }
-    :focus-visible { outline: 3px solid #427c70; outline-offset: 3px; }
-    .notes { color: #55625d; font-size: .86rem; }
-    .notes p + p { margin-top: .5rem; }
-    .support { margin: .7rem 0 0; padding-left: 1.1rem; color: #55625d; }
-    .support li + li { margin-top: .35rem; }
-    @media print {
-      :root { background: #fff; }
-      header .pill, .actions, .noprint { display: none !important; }
-      .card { border-color: #bbb; break-inside: avoid; }
-      body { font-size: 11pt; }
-    }
-  </style>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./report.css">
+  <script type="module" src="./report.mjs"></script>
 </head>
-<body>
-  <header>
-    <a class="brand" href="./">Carewell</a>
-    <span class="pill">Carer-written summary</span>
+<body class="report-page">
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 20.5S4 15.2 4 8.9A4.1 4.1 0 0 1 12 6a4.1 4.1 0 0 1 8 2.9c0 6.3-8 11.6-8 11.6Z" fill="currentColor" stroke="none"/><path d="M7.5 12.5h2.2l1.1-2.4 1.8 4.8 1.2-2.4h2.7" fill="none" stroke="#f4f5f1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="4" y="8" width="16" height="9" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+  </svg>
+
+  <header class="report-head">
+    <a class="brand" href="/#/home"><svg class="icon brand-icon" aria-hidden="true"><use href="#i-logo"/></svg><span>Carewell</span></a>
+    <a class="report-back" href="/#/home">Back to your week<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
   </header>
-  <main>
-    <section class="intro">
-      <h1>Care summary</h1>
-      <p>Optional. You are not required to submit this. Share it only with people you choose.</p>
-      <p class="small" id="meta">Loading…</p>
+
+  <main class="report-main">
+    <section class="report-intro" aria-labelledby="report-heading">
+      <p class="eyebrow">For assessments and claims</p>
+      <h1 id="report-heading">Care evidence report</h1>
+      <p class="lede">Choose who the report is for, select the entries about that person, and review it before sharing. It is built on this device from your own diary — not a statutory report, and nothing is sent to the recipient.</p>
     </section>
 
-    <section class="card" aria-labelledby="logs-heading">
-      <h2 id="logs-heading">Check-ins</h2>
-      <div id="logs"><p class="small">Loading…</p></div>
-    </section>
+    <p class="report-empty card" id="report-empty" hidden>
+      <strong>No care entries on this device yet.</strong>
+      Open Carewell, save a check-in, then come back. Your diary never leaves this browser.
+    </p>
 
-    <section class="card" id="incidents-card" hidden aria-labelledby="incidents-heading">
-      <h2 id="incidents-heading">Incidents and safety concerns</h2>
-      <div id="incidents"></div>
-    </section>
+    <form class="card" id="report-form">
+      <fieldset id="report-controls" disabled>
+        <legend>Report details</legend>
+        <label for="report-route">Who is the report for?</label>
+        <select id="report-route">
+          <option value="assessment">Council carer’s assessment</option>
+          <option value="councilDirectPayment">Council direct payment</option>
+          <option value="continuingHealthcare">NHS Continuing Healthcare</option>
+          <option value="healthBudget">NHS personal health budget</option>
+          <option value="allowance">Carer’s Allowance (England &amp; Wales)</option>
+        </select>
+        <div class="report-dates">
+          <label for="report-start">From <input id="report-start" type="date"></label>
+          <label for="report-end">To <input id="report-end" type="date"></label>
+        </div>
+        <label class="report-check"><input id="include-undated" type="checkbox"> Show entries without a date of care</label>
+        <p class="small">Select the entries about the person this report covers.</p>
+        <div id="report-entries" aria-label="Select entries for this report"></div>
+        <label for="report-statement">Carer’s statement (optional)</label>
+        <textarea id="report-statement" rows="3" maxlength="2500" placeholder="Add your name, who this report is about, verified hours or other details you want to share."></textarea>
+        <div class="actions">
+          <button type="submit" id="build-report" disabled>Build report on this device</button>
+          <button type="submit" id="group-report" value="model" class="secondary" hidden>Group entries with AI</button>
+        </div>
+        <p class="small" id="report-model-help" hidden>AI grouping sends the selected notes and dates to this app’s configured model service. Use fictional entries in the demo.</p>
+      </fieldset>
+    </form>
 
-    <section class="card" id="signals" hidden aria-labelledby="signals-heading">
-      <h2 id="signals-heading">Device signals</h2>
-      <dl id="signal-list"></dl>
-      <p class="small" id="signal-source"></p>
-    </section>
-
-    <section class="card" aria-labelledby="next-heading">
-      <h2 id="next-heading">Support to discuss</h2>
-      <p class="small">Information, not advice. The council or DWP makes the decision.</p>
-      <ul class="support">
-        <li><a href="https://www.gov.uk/carers-assessment" target="_blank" rel="noreferrer">Carer’s assessment</a> — ask your council what would help you.</li>
-        <li><a href="https://www.gov.uk/carers-allowance" target="_blank" rel="noreferrer">Carer’s Allowance</a> — check the hours and earnings rules.</li>
-        <li><a href="https://www.gov.uk/carers-leave" target="_blank" rel="noreferrer">Carer’s Leave</a> — one week of unpaid leave per year from day one.</li>
-        <li><a href="https://www.carersuk.org/" target="_blank" rel="noreferrer">Carers UK</a> — information and a helpline.</li>
-      </ul>
-    </section>
-
-    <section class="card notes" aria-labelledby="notes-heading">
-      <h2 id="notes-heading" class="noprint" style="font-size:1rem">About this summary</h2>
-      <p><strong>Not a statutory report.</strong> Unpaid carers do not have to submit routine reports. This is a carer-written summary you can choose to share with a GP, social worker, or someone you trust.</p>
-      <p><strong>Consent.</strong> The cared-for person’s information is sensitive. Share only with their consent and any legal authority that applies. Paid carers should follow their employer’s recording policy.</p>
-      <p><strong>Demo.</strong> This deployment uses synthetic data. It is not a clinical record.</p>
-    </section>
-
-    <div class="actions noprint">
-      <button type="button" id="print">Print or save as PDF</button>
-      <a class="button secondary" href="./">Back to Carewell</a>
+    <p id="report-status" role="status"></p>
+    <div class="actions" id="report-actions" hidden>
+      <button type="button" id="print-report"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg> Print or save as PDF</button>
     </div>
+    <article class="card" id="report-preview" tabindex="-1" hidden></article>
+
+    <p class="fine report-fine">Supporting evidence for an assessment or claim. The council, NHS or DWP makes the decision. Check dates and timings against your records before sharing.</p>
   </main>
 
-  <script type="module">
-    import * as api from './api.mjs';
-    import { readLogs } from './storage.mjs';
-    import { factors, safetyFlags } from './tier.mjs';
 
-    const meta = document.querySelector('#meta');
-    const logsRoot = document.querySelector('#logs');
-    const incidentsCard = document.querySelector('#incidents-card');
-    const incidentsRoot = document.querySelector('#incidents');
-    const signalsCard = document.querySelector('#signals');
-    const signalList = document.querySelector('#signal-list');
-    const signalSource = document.querySelector('#signal-source');
-
-    function day(value) {
-      if (!value) return 'Date not recorded';
-      const date = new Date(`${value}T00:00:00`);
-      return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('en-GB', { dateStyle: 'long' });
-    }
-
-    function text(value) { return value && value.trim() ? value.trim() : 'No extra detail.'; }
-
-    function addLog(container, log) {
-      const item = document.createElement('article');
-      item.className = 'log';
-      const when = document.createElement('p');
-      when.className = 'meta';
-      when.textContent = `${day(log.occurredOn || log.capturedOn || (log.savedAt || '').slice(0, 10))} · saved ${new Date(log.savedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}`;
-      const care = document.createElement('p');
-      care.textContent = log.care;
-      const context = document.createElement('p');
-      context.textContent = text(log.context);
-      const tags = document.createElement('div');
-      tags.className = 'tags';
-      for (const key of log.factors || []) {
-        const tag = document.createElement('span');
-        tag.className = 'tag';
-        tag.textContent = factors[key] || key;
-        tags.append(tag);
-      }
-      if (log.tier?.label) {
-        const tag = document.createElement('span');
-        tag.className = 'tag tier';
-        tag.textContent = log.tier.label;
-        tags.append(tag);
-      }
-      for (const key of log.safetyFlags || []) {
-        const tag = document.createElement('span');
-        tag.className = 'tag alert';
-        tag.textContent = safetyFlags[key] || key;
-        tags.append(tag);
-      }
-      item.append(when, care, context, tags);
-      container.append(item);
-    }
-
-    function renderSignals(data) {
-      const features = data?.features;
-      if (!features) return;
-      const rows = [];
-      if (Number.isFinite(features.sleep?.debt7)) {
-        const total = Math.round(features.sleep.debt7);
-        rows.push(['Sleep debt, last 7 days', `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, '0')}m below target`]);
-      }
-      if (Number.isFinite(features.heart?.restingHrDelta)) {
-        rows.push(['Resting heart rate', `${features.heart.restingHrDelta > 0 ? '+' : ''}${features.heart.restingHrDelta} bpm vs your month`]);
-      }
-      if (Number.isFinite(features.heart?.hrvRatio)) {
-        rows.push(['HRV', `${Math.round(features.heart.hrvRatio * 100)}% of your usual`]);
-      }
-      if (Number.isFinite(features.activity?.stepsDeltaPct)) {
-        rows.push(['Activity', `${features.activity.stepsDeltaPct}% steps vs your month`]);
-      }
-      for (const [label, value] of rows) {
-        const name = document.createElement('dt');
-        name.textContent = label;
-        const reading = document.createElement('dd');
-        reading.textContent = value;
-        signalList.append(name, reading);
-      }
-      signalSource.textContent = `Source: ${data.sources?.join(', ') || 'demo'} · demo data`;
-      signalsCard.hidden = rows.length === 0;
-    }
-
-    async function load() {
-      let logs = [];
-      try {
-        logs = await readLogs();
-      } catch {
-        logs = [];
-      }
-      if (!logs.length) {
-        try {
-          const remote = await api.careLogs();
-          logs = remote.logs || [];
-        } catch {
-          logs = [];
-        }
-      }
-      logs.sort((a, b) => String(b.occurredOn || b.capturedOn || b.savedAt).localeCompare(String(a.occurredOn || a.capturedOn || a.savedAt)));
-
-      if (!logs.length) {
-        logsRoot.textContent = 'No care logs yet. Add a check-in first, then create a summary.';
-        meta.textContent = 'No check-ins saved.';
-        incidentsCard.hidden = true;
-      } else {
-        logsRoot.replaceChildren();
-        for (const log of logs) addLog(logsRoot, log);
-        const dates = logs.map((log) => log.occurredOn || log.capturedOn || (log.savedAt || '').slice(0, 10)).filter(Boolean).sort();
-        const from = dates[0];
-        const to = dates.at(-1);
-        meta.textContent = `Generated ${new Date().toLocaleDateString('en-GB', { dateStyle: 'long' })} · ${logs.length} check-in${logs.length === 1 ? '' : 's'}${from ? ` · ${day(from)} to ${day(to)}` : ''}`;
-
-        const incidents = logs.filter((log) => (log.factors || []).includes('recipient_incident') || (log.safetyFlags || []).length);
-        if (incidents.length) {
-          incidentsCard.hidden = false;
-          incidentsRoot.replaceChildren();
-          for (const log of incidents) addLog(incidentsRoot, log);
-        }
-      }
-
-      try {
-        renderSignals(await api.biometrics());
-      } catch {
-        signalsCard.hidden = true;
-      }
-    }
-
-    document.querySelector('#print').addEventListener('click', () => window.print());
-    load();
-  </script>
 </body>
 </html>

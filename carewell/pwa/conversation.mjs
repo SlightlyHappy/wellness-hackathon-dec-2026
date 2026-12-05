@@ -79,6 +79,8 @@ export function createLog({ care, context, occurredOn, factors = [], safetyFlags
     factors: Array.from(new Set(factors.filter((factor) => Object.hasOwn(factorCatalog, factor)))),
     safetyFlags: Array.from(new Set(safetyFlags.filter((flag) => Object.hasOwn(flagCatalog, flag)))),
   };
-  const { current, previous } = weeklyFactors([...previousLogs, log], capturedOn);
+  // Evaluate the log against the week it describes, not the week it was typed.
+  const reference = log.occurredOn ?? capturedOn;
+  const { current, previous } = weeklyFactors([...previousLogs, log], reference);
   return { ...log, tier: evaluateTier(current, previous, log.safetyFlags) };
 }

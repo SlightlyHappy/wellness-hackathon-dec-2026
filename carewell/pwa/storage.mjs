@@ -12,6 +12,17 @@ export function useStore(userId) {
   openFor = undefined;
 }
 
+// Resolves the same store the app last used. Standalone pages (the report) call this.
+export function useActiveStore() {
+  const get = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+  let account = null;
+  try { account = JSON.parse(get('carewell.account') || 'null'); } catch { /* ignore */ }
+  const id = get('carewell.store') || get('carewell.user') || account?.persona
+    || (get('carewell.demo') === '1' ? 'carer-1' : null);
+  useStore(id);
+  return id;
+}
+
 function database() {
   if (openFor === databaseName) return openDatabase;
   openFor = databaseName;
