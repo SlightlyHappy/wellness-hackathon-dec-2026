@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4eb">
+  <title>Carewell</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header><a class="brand" href="./">Carewell</a><a href="#history">Care history</a></header>
+  <main>
+    <section class="intro" aria-labelledby="heading">
+      <h1>Your care check-in</h1>
+      <p>Talk through your day and save what you want to remember.</p>
+    </section>
+    <section class="card" aria-label="Conversation">
+      <p class="small">Prototype · Use fictional care notes.</p>
+      <ol id="messages" aria-live="polite" aria-relevant="additions"></ol>
+      <form id="conversation">
+        <label for="note">Your message</label>
+        <textarea id="note" rows="3" maxlength="1500" required aria-describedby="dictation"></textarea>
+        <p id="dictation" class="small">Type or tap the microphone on your phone’s keyboard to dictate.</p>
+        <button type="submit">Send</button>
+      </form>
+    </section>
+    <section class="card" id="draft" hidden aria-labelledby="draft-heading">
+      <h2 id="draft-heading">Review your care log</h2>
+      <form id="log-form">
+        <label for="care">What happened</label>
+        <textarea id="care" name="care" rows="3" required maxlength="1500"></textarea>
+        <label for="context">How it affected you or anything to remember</label>
+        <textarea id="context" name="context" rows="3" maxlength="4500"></textarea>
+        <label for="occurred-on">Date of care <span class="small">(optional)</span></label>
+        <input id="occurred-on" name="occurredOn" type="date">
+        <fieldset id="factors"><legend>Which of these apply?</legend></fieldset>
+        <fieldset id="safety-flags">
+          <legend>Do you have a safety concern?</legend>
+          <p class="small">Select anything that may apply, even if you’re unsure.</p>
+          <p id="safety-message" role="alert" hidden>If anyone is in immediate danger, contact local emergency services.</p>
+        </fieldset>
+        <div class="actions"><button type="submit">Save log</button><button type="button" class="secondary" id="discard">Discard draft</button></div>
+      </form>
+    </section>
+    <p id="status" role="status"></p>
+    <section class="card" id="history" aria-labelledby="history-heading">
+      <h2 id="history-heading">Care history</h2>
+      <p class="small">Saved in this browser on this device.</p>
+      <div id="logs"></div>
+    </section>
+    <details class="install">
+      <summary>Install on your phone</summary>
+      <p><strong>iPhone:</strong> Open in Safari, tap Share, then Add to Home Screen. Enable Open as Web App if shown.</p>
+      <p><strong>Android:</strong> Open in Chrome, tap the menu, then Install or Add to Home screen.</p>
+    </details>
+  </main>
+</body>
+</html>
