@@ -1,6 +1,6 @@
 # Carewell presentations
 
-[Carewell Hackathon Pitch.pptx](Carewell-Hackathon-Pitch.pptx) is a six-slide judges’ pitch with timed speaker notes for a two-minute slot, including 45 seconds for the demo. The notes distinguish the deployed web app from the local OpenAI check-in.
+[Carewell Hackathon Pitch, final two-minute deck](Carewell-Hackathon-Pitch-2min-Final.pptx) includes six slides, a 45-second demo beat and scannable demo codes on the opening and closing slides. The speaker notes distinguish the deployed web app from the local OpenAI check-in.
 
 PPT Master is pinned as a Git submodule. After cloning this repository, run:
 
