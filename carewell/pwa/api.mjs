@@ -105,3 +105,9 @@ export async function providers() {
   await connect();
   return authed('/api/providers');
 }
+
+// Report page helper: uses the stored session only. Never logs in or creates a session.
+export async function storedBiometrics() {
+  if (!token) return null;
+  return request('/api/biometrics', { signal: AbortSignal.timeout(3000) });
+}

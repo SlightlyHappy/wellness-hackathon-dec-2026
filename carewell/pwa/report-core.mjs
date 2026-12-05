@@ -107,3 +107,33 @@ export function validateGrouping(route, evidence, grouping) {
   }
   return grouping;
 }
+
+const DEVICE_CAVEAT = 'Context from a connected device. It is not a clinical measurement and is not part of the statutory evidence.';
+
+// Plain-English device rows, phrased the same way as the main app's signal panel.
+export function formatDeviceSignals(data) {
+  const features = data?.features;
+  if (!features || typeof features !== 'object') return null;
+  const rows = [];
+  if (Number.isFinite(features.sleep?.debt7)) {
+    const total = Math.round(features.sleep.debt7);
+    rows.push([ 'Sleep debt, last 7 days', `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, '0')}m below target` ]);
+  }
+  if (Number.isFinite(features.heart?.restingHrDelta)) {
+    rows.push([ 'Resting heart rate', `${features.heart.restingHrDelta > 0 ? '+' : ''}${features.heart.restingHrDelta} bpm vs your month` ]);
+  }
+  if (Number.isFinite(features.heart?.hrvRatio)) {
+    rows.push([ 'HRV', `${Math.round(features.heart.hrvRatio * 100)}% of your usual` ]);
+  }
+  if (Number.isFinite(features.activity?.stepsDeltaPct)) {
+    rows.push([ 'Activity', `${features.activity.stepsDeltaPct}% steps vs your month` ]);
+  }
+  if (!rows.length) return null;
+  const names = Array.isArray(data.sources) ? data.sources.filter((name) => typeof name === 'string' && name) : [];
+  return {
+    title: 'Device signals (synthetic demo data)',
+    rows,
+    source: `Source: ${names.join(', ') || 'demo'} · 28 days of synthetic data`,
+    caveat: DEVICE_CAVEAT,
+  };
+}

@@ -67,6 +67,7 @@ export function inferDate(text, today) {
 export function mergeSignals(local, model) {
   if (!model) return { ...local, maybeFactors: [], maybeSafetyFlags: [] };
   return {
+    ...model,
     topic: model.topic && model.topic !== 'general' ? model.topic : local.topic,
     medicalRequest: Boolean(model.medicalRequest || local.medicalRequest),
     factors: local.factors,

@@ -1,5 +1,5 @@
 import * as api from './api.mjs';
-import { advance, createLog, relevantLogs } from './conversation.mjs';
+import { advance, confirmsRepeat, createLog, greeting, relevantLogs } from './conversation.mjs';
 import { extractSignals, inferDate, mergeSignals } from './extract.mjs';
 import { demoDiary } from './demo-seed.mjs';
 import { useStore, deleteLog, readLogs, saveLog } from './storage.mjs';
@@ -15,12 +15,22 @@ const draft = $('#draft');
 const logForm = $('#log-form');
 const logList = $('#logs');
 const status = $('#status');
-const send = conversation.querySelector('button');
+const send = conversation.querySelector('button[type="submit"]');
+const finishCheckIn = $('#finish-check-in');
+const recapActions = $('#recap-actions');
+const saveRecap = $('#save-recap');
+const changeRecap = $('#change-recap');
+const repeatChoice = $('#repeat-link-choice');
+const repeatCheckbox = logForm.elements.namedItem('repeatOccurrence');
+const possibleSafetyConcern = $('#possible-safety-concern');
 const safetyMessage = $('#safety-message');
 const safetyReview = $('#safety-review');
 const safetyReviewed = safetyReview.querySelector('input');
 const suggestions = $('#signal-suggestions');
 const mode = $('#conversation-mode');
+const voiceSettings = $('#voice-settings');
+const voiceChoice = $('#voice-choice');
+const profileForm = $('#profile-form');
 const serverStatus = $('#server-status');
 const signals = $('#signals');
 const signalList = $('#signal-list');
@@ -30,13 +40,23 @@ const signalBadge = $('#signal-badge');
 const accountKey = 'carewell.account';
 const consentKey = 'carewell.consent';
 const demoKey = 'carewell.demo';
+const profileStorageKey = 'carewell.carerProfile';
 
 let savedLogs = [];
 let turns = [];
+let closeOffered = false;
+let safetyFlagsThisCheckIn = new Set();
+let maybeSafetyThisCheckIn = new Set();
+let pendingComparison = null;
+let repeatedFromLogId = null;
 let modelMessages = [];
 let suggestionsForCheckIn = null;
 let live = false;
 let account = readJson(accountKey);
+let profile = { name: '', context: '' };
+const savedProfile = readJson(profileStorageKey);
+if (typeof savedProfile?.name === 'string') profile.name = savedProfile.name.slice(0, 60);
+if (typeof savedProfile?.context === 'string') profile.context = savedProfile.context.slice(0, 400);
 let biometrics = null;
 let providers = [];
 let installPrompt = null;
@@ -140,6 +160,7 @@ async function enterApp() {
   $('#app').hidden = false;
   document.body.classList.add('in-app');
   updateAccountUi();
+  if (!turns.length) startCheckIn();
   $('#auth').close();
   renderHistoryPlaceholder();
   try {
@@ -243,13 +264,19 @@ function navigate(name) {
     else link.removeAttribute('aria-current');
   });
   window.scrollTo({ top: 0, behavior: 'instant' });
-  if (screen === 'checkin' && !draft.hidden) draft.hidden = true;
+  if (screen === 'checkin' && conversation.hidden && recapActions.hidden && draft.hidden) startCheckIn();
   if (screen === 'profile') renderDevices();
   if (screen === 'home') loadServer();
 }
 
 window.addEventListener('hashchange', () => {
   if ($('#app').hidden) return;
+  if (location.hash.startsWith('#log-')) {
+    const targetId = location.hash;
+    navigate('home');
+    document.querySelector(targetId)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return;
+  }
   navigate(location.hash.replace(/^#\/?/, ''));
 });
 
@@ -369,6 +396,18 @@ function renderHistory() {
     });
     entry.append(heading, saved, care);
     if (log.context) entry.append(context);
+    if (log.repeatedFromLogId) {
+      const repeat = document.createElement('p');
+      repeat.className = 'repeat-note';
+      repeat.textContent = 'Repeat occurrence';
+      if (savedLogs.some(({ id }) => id === log.repeatedFromLogId)) {
+        const link = document.createElement('a');
+        link.href = `#log-${log.repeatedFromLogId}`;
+        link.textContent = 'View earlier care log';
+        repeat.append(' · ', link);
+      }
+      entry.append(repeat);
+    }
     if (log.tier) {
       const tier = document.createElement('p');
       tier.textContent = `Check-in: ${log.tier.label}`;
@@ -465,14 +504,18 @@ function renderDevices() {
     node.textContent = 'Connect to the demo server to see device options.';
     return;
   }
+  const connected = new Set(biometrics?.sources ?? []);
   const order = ['mock', 'oura', 'withings', 'whoop', 'google-health', 'garmin', 'apple-health', 'health-connect'];
   const list = [...providers].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   const shown = list.filter((provider) => order.includes(provider.id));
-  $('#devices-count').textContent = `${providers.filter((provider) => provider.mode !== 'none').length} ready`;
+  const readyCount = providers.filter((provider) => provider.mode !== 'none').length;
+  $('#devices-count').textContent = connected.size ? `${connected.size} connected · ${readyCount} ready` : `${readyCount} ready`;
   node.replaceChildren();
   for (const provider of shown) {
+    const isConnected = connected.has(provider.id);
     const row = document.createElement('div');
     row.className = 'device';
+    row.dataset.provider = provider.id;
     const icon = document.createElement('span');
     icon.className = 'device-icon';
     icon.textContent = deviceInitials[provider.id] ?? provider.name.charAt(0);
@@ -480,13 +523,15 @@ function renderDevices() {
     const name = document.createElement('strong');
     name.textContent = provider.name;
     const blurb = document.createElement('small');
-    blurb.textContent = provider.note || deviceBlurb[provider.id] || '';
+    blurb.textContent = isConnected
+      ? '28 days of synthetic demo data active.'
+      : (provider.note || deviceBlurb[provider.id] || '');
     text.append(name, blurb);
     const badge = document.createElement('span');
-    badge.className = 'pill pill-soft';
-    badge.textContent = provider.mode === 'live' ? 'Needs keys' : provider.mode === 'mock' ? 'Demo' : 'Unavailable';
+    badge.className = isConnected ? 'pill' : 'pill pill-soft';
+    badge.textContent = isConnected ? 'Connected' : provider.mode === 'live' ? 'Needs keys' : provider.mode === 'mock' ? 'Demo' : 'Unavailable';
     row.append(icon, text, badge);
-    if (provider.mode === 'mock') {
+    if (provider.mode === 'mock' && !isConnected) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'btn btn-secondary';
@@ -513,16 +558,32 @@ function renderDevices() {
 
 /* ---------- conversation ---------- */
 
-async function modelSignals(message) {
-  const modelHistory = [...modelMessages, { role: 'user', content: message }];
-  const historyExcerpts = relevantLogs([...turns, message].join(' '), savedLogs)
-    .map(({ care, context }) => `${care} ${context}`.trim().slice(0, 500));
+function activeProfile() {
+  return { name: profile.name || (account ? firstName() : ''), context: profile.context };
+}
+
+profileForm.elements.namedItem('name').value = profile.name;
+profileForm.elements.namedItem('context').value = profile.context;
+
+async function modelSignals(message, relatedLogs) {
+  const chat = [...modelMessages, { role: 'user', content: message }];
+  const history = relatedLogs.map(({ care, context, occurredOn, capturedOn, savedAt }) => ({
+    excerpt: `${care} ${context}`.trim().slice(0, 500),
+    occurredOn: occurredOn ?? null,
+    loggedOn: capturedOn ?? savedAt?.slice(0, 10) ?? null,
+  }));
   const response = await fetch('/api/conversation', {
     method: 'POST',
     cache: 'no-store',
     headers: { 'content-type': 'application/json' },
     signal: AbortSignal.timeout(11_000),
-    body: JSON.stringify({ messages: modelHistory, history: historyExcerpts }),
+    body: JSON.stringify({
+      messages: chat,
+      history,
+      profile: activeProfile(),
+      today: localDay(),
+      historyStatus: history.length ? 'matched' : savedLogs.length ? 'not_matched' : 'empty',
+    }),
   });
   if (!response.ok) throw new Error('Conversation unavailable');
   const result = await response.json();
@@ -530,7 +591,31 @@ async function modelSignals(message) {
   return result;
 }
 
-if ('speechSynthesis' in window) speechSynthesis.getVoices();
+function localVoices() {
+  return speechSynthesis.getVoices().filter(({ localService, lang }) => localService && lang.toLowerCase().startsWith('en'));
+}
+
+function preferredVoice(voices) {
+  const familiarNames = /\b(female|sonia|susan|hazel|kate|serena|martha|stephanie|samantha|karen|moira|tessa|zira|aria|jenny|libby)\b/i;
+  const britishEnglish = (voice) => voice.lang.toLowerCase() === 'en-gb';
+  return voices.find((voice) => britishEnglish(voice) && familiarNames.test(voice.name))
+    ?? voices.find((voice) => familiarNames.test(voice.name))
+    ?? voices.find(britishEnglish)
+    ?? voices[0];
+}
+
+function refreshVoices() {
+  const voices = localVoices();
+  const selected = voices.find((voice) => voice.voiceURI === voiceChoice.value) ?? preferredVoice(voices);
+  voiceChoice.replaceChildren(...voices.map((voice) => new Option(voice.name, voice.voiceURI)));
+  if (selected) voiceChoice.value = selected.voiceURI;
+  voiceSettings.hidden = voices.length < 2;
+}
+
+if ('speechSynthesis' in window) {
+  refreshVoices();
+  speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+}
 
 function addChoices(fieldset, name, choices) {
   for (const [value, text] of Object.entries(choices)) {
@@ -550,14 +635,16 @@ addChoices(safetyGroup, 'safetyFlags', safetyFlags);
 
 function updateSafetyReview() {
   const hasConfirmedFlag = Boolean(safetyGroup.querySelector('input[name="safetyFlags"]:checked'));
+  const suggestedFlagCount = suggestionsForCheckIn?.safetyFlags?.length ?? 0;
   safetyMessage.hidden = !hasConfirmedFlag;
-  safetyReview.hidden = hasConfirmedFlag || !suggestionsForCheckIn?.safetyFlags.length;
+  possibleSafetyConcern.hidden = hasConfirmedFlag || !suggestedFlagCount;
+  safetyReview.hidden = hasConfirmedFlag || !suggestedFlagCount;
   safetyReviewed.required = !safetyReview.hidden;
   if (safetyReview.hidden) safetyReviewed.checked = false;
 }
 safetyGroup.addEventListener('change', updateSafetyReview);
 
-function say(text, role, related) {
+function say(text, role, related, usedModel = false) {
   const item = document.createElement('li');
   item.className = role;
   const label = document.createElement('strong');
@@ -565,6 +652,13 @@ function say(text, role, related) {
   const body = document.createElement('p');
   body.textContent = text;
   item.append(label, body);
+
+  if (role === 'carewell' && usedModel) {
+    const badge = document.createElement('small');
+    badge.className = 'response-source';
+    badge.textContent = 'Smart reading used';
+    item.append(badge);
+  }
 
   if (related) {
     const link = document.createElement('a');
@@ -579,9 +673,8 @@ function say(text, role, related) {
     button.className = 'secondary';
     button.textContent = 'Read aloud';
     button.addEventListener('click', () => {
-      const voices = speechSynthesis.getVoices().filter((voice) => voice.localService);
-      const voice = voices.find((item) => item.lang.toLowerCase() === 'en-gb')
-        ?? voices.find((item) => item.lang.toLowerCase().startsWith('en'));
+      const voices = localVoices();
+      const voice = voices.find((entry) => entry.voiceURI === voiceChoice.value) ?? preferredVoice(voices);
       if (!voice) {
         status.textContent = 'An on-device English voice is unavailable. You can read the reply above.';
         return;
@@ -601,81 +694,195 @@ function say(text, role, related) {
     item.append(button);
   }
   messages.append(item);
-  messages.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 function startCheckIn(focus = false) {
   turns = [];
+  closeOffered = false;
+  safetyFlagsThisCheckIn = new Set();
+  maybeSafetyThisCheckIn = new Set();
+  pendingComparison = null;
+  repeatedFromLogId = null;
   modelMessages = [];
   suggestionsForCheckIn = null;
   draft.hidden = true;
   logForm.reset();
+  possibleSafetyConcern.textContent = '';
   updateSafetyReview();
   suggestions.hidden = true;
+  recapActions.hidden = true;
+  finishCheckIn.hidden = true;
   conversation.hidden = false;
   messages.replaceChildren();
-  say('How has caring been for you today?', 'carewell');
+  say(greeting(activeProfile()), 'carewell');
   if (focus) note.focus();
 }
 
-conversation.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const text = note.value.trim();
-  if (!text || send.disabled) return;
-  const newTurns = [...turns, text];
-  say(text, 'carer');
-  note.value = '';
-  status.textContent = '';
-  send.disabled = true;
-  // The on-device reader always runs; the optional model only adds to it.
-  const local = { ...extractSignals(newTurns.join('\n')), medicalRequest: extractSignals(text).medicalRequest };
-  let modelResult = null;
-  if (live) {
-    status.textContent = 'Carewell is reading your note…';
-    try {
-      modelResult = await modelSignals(text);
-      status.textContent = '';
-    } catch {
-      status.textContent = '';
-    }
-  }
-  const incoming = mergeSignals(local, modelResult);
-  // A model-only safety concern never raises the alarm reply, but it must still be confirmed or dismissed.
-  suggestionsForCheckIn = { ...incoming, safetyFlags: [...incoming.safetyFlags, ...incoming.maybeSafetyFlags] };
-  const result = advance(newTurns, savedLogs, incoming);
-  if (result.recordTurn !== false) {
-    turns = newTurns;
-    modelMessages.push({ role: 'user', content: text }, { role: 'assistant', content: result.reply });
-  }
-  say(result.reply, 'carewell', result.related);
-  send.disabled = false;
-  if (!result.draft) return;
+function recapText(logDraft, currentSignals) {
+  const excerpt = (value) => value.length > 220 ? `${value.slice(0, 219).trimEnd()}…` : value;
+  const date = logDraft.occurredOn
+    ? `\n\nWhen: ${new Date(`${logDraft.occurredOn}T00:00:00`).toLocaleDateString('en-GB', { dateStyle: 'long' })}`
+    : '';
+  const impact = logDraft.context ? `\n\nHow it affected you: “${excerpt(logDraft.context)}”` : '';
+  const categories = Object.entries(factors)
+    .filter(([code]) => currentSignals?.factors?.includes(code))
+    .map(([, label]) => label);
+  const tagged = categories.length ? `\n\nI’ve tagged this with: ${categories.join(' · ')}.` : '';
+  const wondered = (currentSignals?.maybeFactors ?? []).map((code) => factorCopy[code]).filter(Boolean);
+  const wonderedLine = wondered.length ? `\n\nPossible tags to check if you edit: ${wondered.join(' · ')}.` : '';
+  const repeat = repeatedFromLogId ? '\n\nI’ll link this as a repeat of the earlier care log.' : '';
+  return `Here’s what I heard.\n\nWhat happened: “${excerpt(logDraft.care)}”${date}${impact}${tagged}${wonderedLine}${repeat}\n\nDoes that sound right, or would you like to change anything?`;
+}
 
-  for (const [name, value] of Object.entries(result.draft)) {
+function loadRecap(logDraft, currentSignals) {
+  const dated = logDraft.occurredOn || inferDate(turns.join('\n'), localDay());
+  const draftWithDate = { ...logDraft, occurredOn: dated };
+  repeatChoice.hidden = !repeatedFromLogId;
+  repeatCheckbox.checked = Boolean(repeatedFromLogId);
+  for (const [name, value] of Object.entries(draftWithDate)) {
     logForm.elements.namedItem(name).value = value;
   }
-  const suggestedChoices = [
-    ...(suggestionsForCheckIn?.factors ?? []).map((value) => Object.hasOwn(factors, value) ? factors[value] : null),
-    ...(suggestionsForCheckIn?.safetyFlags ?? []).map((value) => Object.hasOwn(safetyFlags, value) ? safetyFlags[value] : null),
-  ].filter(Boolean);
-  const dated = inferDate(newTurns.join('\n'), localDay());
-  logForm.elements.namedItem('occurredOn').value = dated;
   for (const input of $$('#factors input[name="factors"]')) {
-    input.checked = (suggestionsForCheckIn?.factors ?? []).includes(input.value);
+    input.checked = (currentSignals?.factors ?? []).includes(input.value);
   }
-  const maybe = (suggestionsForCheckIn?.maybeFactors ?? []).map((value) => factorCopy[value]).filter(Boolean);
+  const allSafetyFlags = [...new Set([
+    ...(currentSignals?.safetyFlags ?? []),
+    ...safetyFlagsThisCheckIn,
+    ...maybeSafetyThisCheckIn,
+  ])];
+  suggestionsForCheckIn = { ...(currentSignals ?? {}), safetyFlags: allSafetyFlags };
+
+  const suggestedChoices = [
+    ...(currentSignals?.factors ?? []).map((value) => Object.hasOwn(factors, value) ? factors[value] : null),
+    ...allSafetyFlags.map((value) => Object.hasOwn(safetyFlags, value) ? safetyFlags[value] : null),
+  ].filter(Boolean);
+  const maybe = (currentSignals?.maybeFactors ?? []).map((value) => factorCopy[value]).filter(Boolean);
   if (suggestedChoices.length) {
     suggestions.textContent = `Carewell pre-selected what it heard in your note: ${suggestedChoices.join(' · ')}. Check each one and change anything that is not right.${maybe.length ? ` Carewell also wondered about: ${maybe.join(' · ')}. Tick them only if they apply.` : ''}`;
     suggestions.hidden = false;
   } else if (maybe.length) {
     suggestions.textContent = `Carewell wondered about: ${maybe.join(' · ')}. Tick them only if they apply.`;
     suggestions.hidden = false;
+  } else {
+    suggestions.hidden = true;
   }
+
+  const safetyConcern = allSafetyFlags.length > 0;
+  if (safetyConcern) {
+    const names = allSafetyFlags.map((flag) => safetyFlags[flag]).filter(Boolean);
+    possibleSafetyConcern.textContent = `Possible concern noted: ${names.join(' · ')}. Confirm what applies, or tick below if none applies.`;
+  }
+  saveRecap.hidden = safetyConcern;
+  changeRecap.textContent = safetyConcern ? 'Review safety concern' : 'Change something';
+  recapActions.hidden = false;
+  finishCheckIn.hidden = true;
   conversation.hidden = true;
-  draft.hidden = false;
   updateSafetyReview();
   logForm.elements.namedItem('occurredOn').max = localDay();
-  logForm.elements.namedItem('care').focus();
+  recapActions.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  (safetyConcern ? changeRecap : saveRecap).focus();
+  return draftWithDate;
+}
+
+function finishConversation() {
+  if (!turns.length || send.disabled) return;
+  const local = extractSignals(turns.join('\n'));
+  const currentSignals = mergeSignals(local, suggestionsForCheckIn?.rawModel ?? null);
+  const result = advance(turns, savedLogs, currentSignals, { finish: true });
+  if (!result.draft) return;
+  const dated = result.draft.occurredOn || inferDate(turns.join('\n'), localDay());
+  const draftWithDate = { ...result.draft, occurredOn: dated };
+  say(recapText(draftWithDate, currentSignals), 'carewell');
+  loadRecap(draftWithDate, currentSignals);
+}
+
+changeRecap.addEventListener('click', () => {
+  recapActions.hidden = true;
+  draft.hidden = false;
+  const firstSafetyChoice = safetyGroup.querySelector('input[name="safetyFlags"]');
+  (suggestionsForCheckIn?.safetyFlags?.length ? firstSafetyChoice : logForm.elements.namedItem('care')).focus();
+});
+
+saveRecap.addEventListener('click', () => logForm.requestSubmit());
+finishCheckIn.addEventListener('click', finishConversation);
+
+profileForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const data = new FormData(profileForm);
+  profile = {
+    name: String(data.get('name') ?? '').trim().slice(0, 60),
+    context: String(data.get('context') ?? '').trim().slice(0, 400),
+  };
+  writeJson(profileStorageKey, profile);
+  status.textContent = 'Profile saved on this device.';
+  if (!turns.length && !send.disabled) startCheckIn();
+  $('#profile-settings').open = false;
+});
+
+conversation.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const text = note.value.trim();
+  if (!text || send.disabled) return;
+  if (closeOffered && /^(?:no(?: thanks| thank you)?|(?:no[, ]+)?that[’']?s (?:all|everything)(?: for now)?|nothing else|i[’']?m done|end check-in)[.! ]*$/i.test(text)) {
+    say(text, 'carer');
+    note.value = '';
+    finishConversation();
+    return;
+  }
+  const newTurns = [...turns, text];
+  const comparison = pendingComparison;
+  const relatedLogs = relevantLogs(newTurns.join(' '), savedLogs);
+  if (comparison && !relatedLogs.includes(comparison)) relatedLogs.unshift(comparison);
+  relatedLogs.splice(2);
+  say(text, 'carer');
+  note.value = '';
+  status.textContent = '';
+  send.disabled = true;
+  finishCheckIn.hidden = true;
+
+  // The on-device reader always runs; the optional model adds natural follow-ups, summaries and hints.
+  const local = { ...extractSignals(newTurns.join('\n')), medicalRequest: extractSignals(text).medicalRequest };
+  let modelResult = null;
+  if (live && newTurns.length <= 4) {
+    status.textContent = 'Carewell is reading your note…';
+    try {
+      modelResult = await modelSignals(text, relatedLogs);
+      status.textContent = '';
+    } catch {
+      status.textContent = 'Live replies are unavailable. Using the built-in check-in for this turn.';
+    }
+  }
+  const incoming = mergeSignals(local, modelResult);
+  const previousQuestions = modelMessages.filter(({ role }) => role === 'assistant').map(({ content }) => content);
+  const result = advance(newTurns, savedLogs, incoming, {
+    relatedLogs,
+    answeredComparison: Boolean(comparison),
+    closeOffered,
+    previousQuestions,
+  });
+  if (result.recordTurn !== false) {
+    if (comparison && confirmsRepeat(text)) repeatedFromLogId = comparison.id;
+    pendingComparison = result.compareWith ?? null;
+    closeOffered ||= Boolean(result.offerClose);
+    incoming.safetyFlags.forEach((flag) => safetyFlagsThisCheckIn.add(flag));
+    incoming.maybeSafetyFlags.forEach((flag) => maybeSafetyThisCheckIn.add(flag));
+    const rawModel = modelResult
+      ?? (suggestionsForCheckIn?.rawModel
+        ? { ...suggestionsForCheckIn.rawModel, careSummary: undefined, impactSummary: undefined }
+        : null);
+    suggestionsForCheckIn = {
+      ...incoming,
+      rawModel,
+      safetyFlags: [...new Set([...safetyFlagsThisCheckIn, ...maybeSafetyThisCheckIn])],
+    };
+    turns = newTurns;
+    modelMessages.push({ role: 'user', content: text }, { role: 'assistant', content: result.reply });
+  }
+  say(result.reply, 'carewell', result.related, Boolean(modelResult));
+  send.disabled = false;
+  finishCheckIn.hidden = !turns.length;
+  send.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 });
 
 logForm.addEventListener('submit', async (event) => {
@@ -687,12 +894,13 @@ logForm.addEventListener('submit', async (event) => {
     occurredOn: data.get('occurredOn'),
     factors: data.getAll('factors'),
     safetyFlags: data.getAll('safetyFlags'),
+    repeatedFromLogId: data.has('repeatOccurrence') ? repeatedFromLogId : null,
   };
   if (!formData.care.trim()) {
     status.textContent = 'Add a short note about what happened before saving.';
     return;
   }
-  const controls = Array.from(logForm.elements);
+  const controls = [...logForm.elements, saveRecap, changeRecap];
   controls.forEach((control) => { control.disabled = true; });
   try {
     const log = createLog(formData, savedLogs);

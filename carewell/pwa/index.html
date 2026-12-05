@@ -351,8 +351,15 @@
               <button type="button" class="chip" data-sample="A quiet day. Mum had a good morning and we went for a short walk.">An ordinary day</button>
             </div>
             <p id="dictation" class="fine">Type, or use the microphone on your phone keyboard to dictate.</p>
-            <button type="submit">Send</button>
+            <div class="actions">
+              <button type="submit">Send</button>
+              <button type="button" class="btn btn-secondary" id="finish-check-in" hidden>End check-in</button>
+            </div>
           </form>
+          <div class="actions recap-actions" id="recap-actions" hidden>
+            <button type="button" class="btn btn-primary" id="save-recap">Save log</button>
+            <button type="button" class="btn btn-secondary" id="change-recap">Change something</button>
+          </div>
         </section>
 
         <section class="card" id="draft" hidden aria-labelledby="draft-heading">
@@ -361,11 +368,13 @@
             <label class="field" for="care">What happened<textarea id="care" name="care" rows="3" required maxlength="1500"></textarea></label>
             <label class="field" for="context">How it affected you or anything to remember<textarea id="context" name="context" rows="3" maxlength="4500"></textarea></label>
             <label class="field" for="occurred-on">Date of care <span class="fine">(optional)</span><input id="occurred-on" name="occurredOn" type="date"></label>
+            <label class="check-line" id="repeat-link-choice" hidden><input type="checkbox" name="repeatOccurrence"> <span>Mark as a repeat of the earlier care log</span></label>
             <p id="signal-suggestions" class="fine" hidden></p>
             <fieldset id="factors"><legend>Which of these apply?</legend></fieldset>
             <fieldset id="safety-flags" class="safety">
               <legend>Do you have a safety concern?</legend>
               <p class="fine">Select anything that may apply, even if you are unsure.</p>
+              <p id="possible-safety-concern" class="fine" hidden></p>
               <p id="safety-message" role="alert" hidden>If anyone is in immediate danger, contact local emergency services.</p>
               <label id="safety-review" hidden><input type="checkbox"> I have reviewed the suggested safety concerns and none applies.</label>
             </fieldset>
@@ -373,6 +382,21 @@
           </form>
         </section>
         <p id="status" class="status-line" role="status"></p>
+
+        <details class="card settings-fold" id="voice-settings" hidden>
+          <summary>Voice settings</summary>
+          <label class="field" for="voice-choice">On-device voice<select id="voice-choice"></select></label>
+        </details>
+
+        <details class="card settings-fold" id="profile-settings">
+          <summary>About you</summary>
+          <p class="fine">Optional. Saved on this device and used as context during a check-in.</p>
+          <form id="profile-form">
+            <label class="field" for="carer-preferred-name">Preferred name<input id="carer-preferred-name" name="name" maxlength="60" autocomplete="given-name"></label>
+            <label class="field" for="carer-context">Anything Carewell should know about your caring role?<textarea id="carer-context" name="context" rows="2" maxlength="400"></textarea></label>
+            <div class="actions"><button type="submit" class="btn btn-secondary">Save profile</button></div>
+          </form>
+        </details>
       </section>
 
       <section class="screen" data-screen="support" aria-labelledby="support-heading-app" hidden>

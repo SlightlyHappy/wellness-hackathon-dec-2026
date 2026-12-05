@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createReportHandler, openAICompatibleGrouper } from '../pwa/api/report.mjs';
-import { evidenceFor, reportRecords } from '../pwa/report-core.mjs';
+import { evidenceFor, formatDeviceSignals, reportRecords } from '../pwa/report-core.mjs';
 
 const origin = 'https://carewell.example';
 const evidence = [{
@@ -64,4 +64,22 @@ test('OpenAI-compatible adapter works with a local API prefix and forwards the c
     },
   });
   assert.deepEqual(await group({ route: {}, evidence, signal }), { timings: ['E1.care'] });
+});
+
+test('formats synthetic device signals with plain-English rows and a non-clinical caveat', () => {
+  assert.equal(formatDeviceSignals(null), null);
+  assert.equal(formatDeviceSignals({ features: {} }), null);
+  const summary = formatDeviceSignals({
+    sources: ['oura'],
+    features: { sleep: { debt7: 1081 }, heart: { restingHrDelta: 4.3, hrvRatio: 0.78 }, activity: { stepsDeltaPct: -18 } },
+  });
+  assert.equal(summary.title, 'Device signals (synthetic demo data)');
+  assert.deepEqual(summary.rows, [
+    ['Sleep debt, last 7 days', '18h 01m below target'],
+    ['Resting heart rate', '+4.3 bpm vs your month'],
+    ['HRV', '78% of your usual'],
+    ['Activity', '-18% steps vs your month'],
+  ]);
+  assert.match(summary.source, /oura.*28 days/i);
+  assert.match(summary.caveat, /not a clinical measurement/i);
 });

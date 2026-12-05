@@ -523,11 +523,12 @@ fieldset input { width: auto; margin: 0; accent-color: var(--accent); }
 .devices { display: grid; margin-top: .6rem; }
 .device { display: flex; align-items: center; gap: .7rem; padding: .7rem 0; border-top: 1px solid var(--line); }
 .device:first-child { border-top: 0; }
-.device-icon { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: .65rem; background: var(--tint); color: var(--accent-deep); font-size: .7rem; font-weight: 750; }
+.device-icon { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: .65rem; background: var(--tint); color: var(--accent-deep); font-size: .7rem; font-weight: 750; flex: 0 0 auto; }
+.device > div { flex: 1; min-width: 0; }
 .device strong { display: block; font-size: .88rem; }
 .device small { display: block; color: var(--muted); font-size: .76rem; }
-.device .pill { margin-left: auto; }
-.device button { min-height: 2.2rem; padding: .3rem .65rem; font-size: .76rem; margin-left: auto; }
+.device .pill { margin-left: auto; flex: 0 0 auto; }
+.device button { min-height: 2.2rem; padding: .3rem .65rem; font-size: .76rem; margin-left: .2rem; flex: 0 0 auto; }
 
 /* ---------- Toast ---------- */
 .toast {
@@ -608,8 +609,14 @@ fieldset input { width: auto; margin: 0; accent-color: var(--accent); }
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
 
-/* sample-note chips */
+/* sample-note chips & conversation polish */
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 12px; }
 .chip { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line, #cfd6cc); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: .9rem; cursor: pointer; }
 .chip:hover { background: rgba(31,77,58,.08); }
 .chip:focus-visible { outline: 3px solid #1f4d3a; outline-offset: 2px; }
+.recap-actions { margin-top: .85rem; }
+.response-source { display: block; color: var(--muted); font-size: .75rem; margin-top: .35rem; }
+.settings-fold { margin-top: .9rem; }
+.settings-fold summary { cursor: pointer; font-weight: 650; }
+.settings-fold > .fine, .settings-fold > form, .settings-fold > .field { margin-top: .65rem; }
+.repeat-note { font-size: .84rem; color: var(--muted); }

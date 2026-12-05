@@ -73,7 +73,8 @@ export function openAICompatibleGrouper({ baseURL, model, apiKey, fetchImpl = fe
       throw new Error('Report model request failed');
     }
     const result = await response.json();
-    return JSON.parse(result.choices?.[0]?.message?.content);
+    const raw = String(result.choices?.[0]?.message?.content ?? 'null').replace(/^```(?:json)?\s*|\s*```$/g, '');
+    return JSON.parse(raw);
   };
 }
 
@@ -112,7 +113,9 @@ export function createReportHandler({ groupEvidence, origin } = {}) {
 }
 
 export function configuredReportHandler(env = process.env, origin) {
-  const { CAREWELL_REPORT_BASE_URL: baseURL, CAREWELL_REPORT_MODEL: model, CAREWELL_REPORT_API_KEY: apiKey } = env;
+  const apiKey = env.CAREWELL_REPORT_API_KEY || env.OPENROUTER_API_KEY;
+  const baseURL = env.CAREWELL_REPORT_BASE_URL || (env.OPENROUTER_API_KEY ? 'https://openrouter.ai/api/v1' : undefined);
+  const model = env.CAREWELL_REPORT_MODEL || env.OPENROUTER_MODEL || 'google/gemini-2.5-flash-lite';
   const groupEvidence = baseURL && model ? openAICompatibleGrouper({ baseURL, model, apiKey }) : undefined;
   return createReportHandler({ groupEvidence, origin });
 }

@@ -1,4 +1,5 @@
-import { evidenceFields, evidenceFor, reportRecords, REPORT_VERSION, routes, validateGrouping } from './report-core.mjs';
+import { storedBiometrics } from './api.mjs';
+import { evidenceFields, evidenceFor, formatDeviceSignals, reportRecords, REPORT_VERSION, routes, validateGrouping } from './report-core.mjs';
 import { readLogs, useActiveStore } from './storage.mjs';
 
 const form = document.querySelector('#report-form');
@@ -6,6 +7,9 @@ const controls = document.querySelector('#report-controls');
 const start = document.querySelector('#report-start');
 const end = document.querySelector('#report-end');
 const undated = document.querySelector('#include-undated');
+const deviceOption = document.querySelector('#device-option');
+const includeDevice = document.querySelector('#include-device');
+const deviceHelp = document.querySelector('#device-help');
 const entryList = document.querySelector('#report-entries');
 const build = document.querySelector('#build-report');
 const group = document.querySelector('#group-report');
@@ -16,6 +20,7 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZon
 const excluded = new Set();
 let records = [];
 let visible = [];
+let deviceSummary = null;
 
 function formatDate(value) {
   return dateFormat.format(new Date(value));
@@ -73,7 +78,7 @@ function updateEntries() {
   updateButtons();
 }
 
-function renderReport(route, evidence, statement, grouping) {
+function renderReport(route, evidence, statement, grouping, device) {
   const knownDates = evidence.flatMap(({ occurredOn }) => occurredOn ? [occurredOn] : []);
   const first = knownDates.at(0);
   const last = knownDates.at(-1);
@@ -89,6 +94,21 @@ function renderReport(route, evidence, statement, grouping) {
   if (statement) {
     const section = element('section');
     section.append(element('h3', 'Carer’s statement'), element('p', statement));
+    preview.append(section);
+  }
+  if (device) {
+    const section = element('section');
+    section.className = 'report-device';
+    const list = element('dl');
+    list.className = 'report-signals';
+    for (const [label, value] of device.rows) {
+      list.append(element('dt', label), element('dd', value));
+    }
+    const sourceLine = element('p', device.source);
+    sourceLine.className = 'fine';
+    const caveatLine = element('p', device.caveat);
+    caveatLine.className = 'fine';
+    section.append(element('h3', device.title), list, sourceLine, caveatLine);
     preview.append(section);
   }
   if (grouping) {
@@ -163,7 +183,8 @@ form.addEventListener('submit', async (event) => {
     }
     status.textContent = grouping ? 'Review the AI-selected evidence before sharing.' : 'AI grouping is unavailable. Your report includes the selected source diary.';
   }
-  renderReport(route, evidence, statement, grouping);
+  const device = deviceSummary && includeDevice.checked ? deviceSummary : null;
+  renderReport(route, evidence, statement, grouping, device);
 });
 
 document.querySelector('#print-report').addEventListener('click', () => window.print());
@@ -181,6 +202,16 @@ try {
 } catch {
   status.textContent = 'Care history is unavailable in this browser.';
 }
+
+storedBiometrics()
+  .then((bio) => {
+    deviceSummary = formatDeviceSignals(bio);
+    if (!deviceSummary) return;
+    includeDevice.checked = true;
+    deviceOption.hidden = false;
+    deviceHelp.hidden = false;
+  })
+  .catch(() => {});
 
 fetch('/api/report', { cache: 'no-store', signal: AbortSignal.timeout(3_000) })
   .then((response) => response.ok ? response.json() : null)

@@ -51,6 +51,8 @@
           <label for="report-end">To <input id="report-end" type="date"></label>
         </div>
         <label class="report-check"><input id="include-undated" type="checkbox"> Show entries without a date of care</label>
+        <label class="report-check" id="device-option" hidden><input id="include-device" type="checkbox"> Include device signals</label>
+        <p class="small" id="device-help" hidden>Adds a clearly labelled, synthetic device summary. It is never sent for AI grouping.</p>
         <p class="small">Select the entries about the person this report covers.</p>
         <div id="report-entries" aria-label="Select entries for this report"></div>
         <label for="report-statement">Carer’s statement (optional)</label>
