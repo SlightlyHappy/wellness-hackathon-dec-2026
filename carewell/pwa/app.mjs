@@ -30,6 +30,12 @@ const suggestions = $('#signal-suggestions');
 const mode = $('#conversation-mode');
 const voiceSettings = $('#voice-settings');
 const voiceChoice = $('#voice-choice');
+const voiceBar = $('#voice-bar');
+const voiceMic = $('#voice-mic');
+const voiceMicLabel = $('#voice-mic-label');
+const voiceState = $('#voice-state');
+const voiceStop = $('#voice-stop');
+const handsFreeBox = $('#voice-hands-free');
 const profileForm = $('#profile-form');
 const serverStatus = $('#server-status');
 const signals = $('#signals');
@@ -61,6 +67,17 @@ let biometrics = null;
 let providers = [];
 let installPrompt = null;
 let toastTimer;
+let voiceReady = false;
+let voiceReplies = false;
+let handsFree = false;
+let recorder = null;
+let recordStream = null;
+let recordChunks = [];
+let recording = false;
+let silenceTimer = null;
+let silenceContext = null;
+let audioContext = null;
+let voiceSource = null;
 
 /* ---------- small helpers ---------- */
 
@@ -617,6 +634,224 @@ if ('speechSynthesis' in window) {
   speechSynthesis.addEventListener('voiceschanged', refreshVoices);
 }
 
+/* ---------- voice (ElevenLabs via /api/voice) ---------- */
+
+function setVoiceState(state, message = '') {
+  if (!voiceState) return;
+  const labels = {
+    idle: '',
+    listening: 'Listening… tap Talk to stop.',
+    transcribing: 'Hearing that…',
+    thinking: 'Thinking…',
+    speaking: 'Speaking… tap Stop voice to interrupt.',
+  };
+  voiceState.textContent = message || labels[state] || '';
+  voiceMic?.setAttribute('aria-pressed', String(state === 'listening'));
+  if (voiceMicLabel) voiceMicLabel.textContent = state === 'listening' ? 'Stop' : 'Talk';
+  if (voiceMic) voiceMic.disabled = state === 'thinking' || state === 'transcribing';
+  if (voiceStop) voiceStop.hidden = !['listening', 'speaking'].includes(state);
+  if (voiceBar) voiceBar.dataset.state = state;
+}
+
+async function initVoice() {
+  if (!voiceBar || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return;
+  try {
+    const response = await fetch('/api/voice', { cache: 'no-store', signal: AbortSignal.timeout(3000) });
+    const data = await response.json();
+    if (!data?.enabled) return;
+    voiceReady = true;
+    voiceBar.hidden = false;
+  } catch {
+    // Voice is optional; typing always works.
+  }
+}
+
+function unlockVoiceAudio() {
+  if (!audioContext) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    audioContext = new Audio();
+  }
+  if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+}
+
+function stopSpeaking() {
+  if (voiceSource) {
+    try {
+      voiceSource.onended = null;
+      voiceSource.stop();
+    } catch { /* already stopped */ }
+    voiceSource = null;
+  }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (voiceState) setVoiceState(recording ? 'listening' : 'idle');
+}
+
+function speakLocal(text) {
+  if (!('speechSynthesis' in window)) { setVoiceState('idle'); return; }
+  const voices = localVoices();
+  const voice = voices.find((entry) => entry.voiceURI === voiceChoice?.value) ?? preferredVoice(voices);
+  if (!voice) { setVoiceState('idle'); return; }
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.voice = voice;
+  utterance.lang = voice.lang;
+  utterance.onend = onSpeechEnd;
+  utterance.onerror = onSpeechEnd;
+  setVoiceState('speaking');
+  speechSynthesis.speak(utterance);
+}
+
+async function speakText(text) {
+  if (!text || document.hidden) return;
+  stopSpeaking();
+  unlockVoiceAudio();
+  setVoiceState('speaking');
+  try {
+    const response = await fetch('/api/voice?kind=tts', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+    if (!response.ok) throw new Error('tts');
+    const data = await response.arrayBuffer();
+    const buffer = await audioContext.decodeAudioData(data);
+    voiceSource = audioContext.createBufferSource();
+    voiceSource.buffer = buffer;
+    voiceSource.connect(audioContext.destination);
+    voiceSource.onended = () => { voiceSource = null; onSpeechEnd(); };
+    voiceSource.start();
+  } catch {
+    speakLocal(text);
+  }
+}
+
+function onSpeechEnd() {
+  voiceSource = null;
+  setVoiceState(recording ? 'listening' : 'idle');
+  if (handsFree && voiceReplies && !recording && !conversation.hidden && draft.hidden && recapActions.hidden) {
+    setTimeout(() => {
+      if (!recording && draft.hidden && recapActions.hidden && !document.hidden) startListening();
+    }, 500);
+  }
+}
+
+function watchSilence(stream) {
+  silenceContext?.close().catch(() => {});
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  silenceContext = new Audio();
+  const source = silenceContext.createMediaStreamSource(stream);
+  const analyser = silenceContext.createAnalyser();
+  analyser.fftSize = 1024;
+  source.connect(analyser);
+  const data = new Uint8Array(analyser.fftSize);
+  let heard = false;
+  let quietSince = 0;
+  const started = performance.now();
+  clearInterval(silenceTimer);
+  silenceTimer = setInterval(() => {
+    analyser.getByteTimeDomainData(data);
+    let sum = 0;
+    for (const sample of data) {
+      const value = (sample - 128) / 128;
+      sum += value * value;
+    }
+    const rms = Math.sqrt(sum / data.length);
+    if (rms > 0.025) {
+      heard = true;
+      quietSince = 0;
+    } else if (heard) {
+      quietSince ||= performance.now();
+      if (performance.now() - quietSince > 1400) stopListening();
+    }
+    if (performance.now() - started > 30_000) stopListening();
+  }, 100);
+}
+
+async function startListening() {
+  if (recording) { stopListening(); return; }
+  if (!voiceReady || send.disabled) return;
+  stopSpeaking();
+  unlockVoiceAudio();
+  try {
+    recordStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    });
+    const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm']
+      .find((type) => MediaRecorder.isTypeSupported(type)) || '';
+    recorder = mime ? new MediaRecorder(recordStream, { mimeType: mime }) : new MediaRecorder(recordStream);
+    recordChunks = [];
+    recorder.ondataavailable = (event) => { if (event.data.size) recordChunks.push(event.data); };
+    recorder.onstop = handleRecording;
+    recorder.start();
+    recording = true;
+    voiceReplies = true;
+    setVoiceState('listening');
+    watchSilence(recordStream);
+  } catch {
+    setVoiceState('idle', 'Microphone unavailable. You can type instead.');
+  }
+}
+
+function stopListening() {
+  if (!recording) return;
+  recording = false;
+  clearInterval(silenceTimer);
+  silenceTimer = null;
+  silenceContext?.close().catch(() => {});
+  silenceContext = null;
+  recordStream?.getTracks().forEach((track) => track.stop());
+  recordStream = null;
+  setVoiceState('transcribing');
+  try { recorder.stop(); } catch { handleRecording(); }
+}
+
+async function handleRecording() {
+  const type = recorder?.mimeType || 'audio/webm';
+  const blob = new Blob(recordChunks, { type });
+  recordChunks = [];
+  recorder = null;
+  if (blob.size < 700) {
+    setVoiceState('idle', 'That was too short. Tap Talk and try again.');
+    return;
+  }
+  const form = new FormData();
+  form.append('file', blob, 'note.webm');
+  setVoiceState('transcribing');
+  try {
+    const response = await fetch('/api/voice?kind=stt', { method: 'POST', body: form });
+    if (!response.ok) throw new Error('stt');
+    const { text } = await response.json();
+    if (!text) {
+      setVoiceState('idle', 'I did not catch that. Tap Talk and try again.');
+      return;
+    }
+    note.value = text;
+    setVoiceState('thinking');
+    conversation.requestSubmit();
+  } catch {
+    setVoiceState('idle', 'Could not transcribe that. Type instead.');
+  }
+}
+
+function stopVoice() {
+  stopListening();
+  stopSpeaking();
+  setVoiceState('idle');
+}
+
+voiceMic?.addEventListener('click', () => {
+  voiceReplies = true;
+  startListening();
+});
+voiceStop?.addEventListener('click', () => {
+  stopVoice();
+});
+handsFreeBox?.addEventListener('change', () => {
+  handsFree = handsFreeBox.checked;
+});
+
 function addChoices(fieldset, name, choices) {
   for (const [value, text] of Object.entries(choices)) {
     const label = document.createElement('label');
@@ -644,7 +879,7 @@ function updateSafetyReview() {
 }
 safetyGroup.addEventListener('change', updateSafetyReview);
 
-function say(text, role, related, usedModel = false) {
+function say(text, role, related, usedModel = false, { speak = true } = {}) {
   const item = document.createElement('li');
   item.className = role;
   const label = document.createElement('strong');
@@ -667,34 +902,21 @@ function say(text, role, related, usedModel = false) {
     item.append(link);
   }
 
-  if (role === 'carewell' && 'speechSynthesis' in window) {
+  if (role === 'carewell' && ('speechSynthesis' in window || voiceReady)) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'secondary';
     button.textContent = 'Read aloud';
     button.addEventListener('click', () => {
-      const voices = localVoices();
-      const voice = voices.find((entry) => entry.voiceURI === voiceChoice.value) ?? preferredVoice(voices);
-      if (!voice) {
-        status.textContent = 'An on-device English voice is unavailable. You can read the reply above.';
-        return;
-      }
       status.textContent = '';
-      speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
-      utterance.onerror = ({ error }) => {
-        if (error !== 'interrupted' && error !== 'canceled') {
-          status.textContent = 'Playback was unavailable. You can read the reply above.';
-        }
-      };
-      speechSynthesis.speak(utterance);
+      unlockVoiceAudio();
+      speakText(text);
     });
     item.append(button);
   }
   messages.append(item);
   item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (role === 'carewell' && speak && voiceReplies) speakText(text);
 }
 
 function startCheckIn(focus = false) {
@@ -715,7 +937,8 @@ function startCheckIn(focus = false) {
   finishCheckIn.hidden = true;
   conversation.hidden = false;
   messages.replaceChildren();
-  say(greeting(activeProfile()), 'carewell');
+  stopVoice();
+  say(greeting(activeProfile()), 'carewell', null, false, { speak: false });
   if (focus) note.focus();
 }
 
@@ -793,7 +1016,8 @@ function finishConversation() {
   if (!result.draft) return;
   const dated = result.draft.occurredOn || inferDate(turns.join('\n'), localDay());
   const draftWithDate = { ...result.draft, occurredOn: dated };
-  say(recapText(draftWithDate, currentSignals), 'carewell');
+  stopVoice();
+  say(recapText(draftWithDate, currentSignals), 'carewell', null, false, { speak: false });
   loadRecap(draftWithDate, currentSignals);
 }
 
@@ -1014,6 +1238,7 @@ startCheckIn();
 renderDevices();
 refreshInstall();
 updateAccountUi();
+initVoice();
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});

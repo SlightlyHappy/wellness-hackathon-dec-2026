@@ -43,6 +43,7 @@
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l2.6-2.6a4.5 4.5 0 0 0-6.4-6.4L11.4 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0L5 12.6a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></symbol>
     <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="4" y="8" width="16" height="9" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
 
@@ -350,7 +351,15 @@
               <button type="button" class="chip" data-sample="Dad refused his tablets again. I haven't had a break all week and I'm worried about money.">A hard week</button>
               <button type="button" class="chip" data-sample="A quiet day. Mum had a good morning and we went for a short walk.">An ordinary day</button>
             </div>
-            <p id="dictation" class="fine">Type, or use the microphone on your phone keyboard to dictate.</p>
+            <p id="dictation" class="fine">Type, or talk to Carewell. Voice is transcribed by ElevenLabs and your replies are spoken back.</p>
+            <div class="voice-bar" id="voice-bar" hidden>
+              <button type="button" class="voice-mic" id="voice-mic" aria-pressed="false" aria-label="Talk to Carewell">
+                <svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg><span id="voice-mic-label">Talk</span>
+              </button>
+              <label class="voice-hands-free"><input type="checkbox" id="voice-hands-free"> Hands-free</label>
+              <button type="button" class="btn btn-ghost voice-stop" id="voice-stop" hidden>Stop voice</button>
+              <p class="voice-state fine" id="voice-state" role="status" aria-live="polite"></p>
+            </div>
             <div class="actions">
               <button type="submit">Send</button>
               <button type="button" class="btn btn-secondary" id="finish-check-in" hidden>End check-in</button>
