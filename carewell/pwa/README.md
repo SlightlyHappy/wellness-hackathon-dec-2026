@@ -61,6 +61,22 @@ endpoint, model or validation is unavailable it falls back to the source diary. 
 the Vercel function; it uses `CAREWELL_REPORT_*` or falls back automatically to `OPENROUTER_API_KEY`
 and `OPENROUTER_MODEL` (live in production).
 
+## Voice check-in (ElevenLabs)
+
+When `ELEVENLABS_API_KEY` is set, the check-in shows a **Talk** button. `MediaRecorder` captures
+the note, `/api/voice?kind=stt` sends it to ElevenLabs Scribe, the transcript is submitted through
+the normal check-in flow, and replies are spoken back through `/api/voice?kind=tts` (Flash TTS,
+default voice Alice). The key stays server-side; `ELEVENLABS_VOICE_ID` overrides the voice.
+
+- **Hands-free** re-arms the mic after each spoken reply. Recording stops after ~1.4 s of silence
+  (or 30 s), and **Stop voice** interrupts playback.
+- If voice is unavailable or a call fails, the check-in falls back to typing and the existing
+  on-device `speechSynthesis`.
+- Audio goes to ElevenLabs for transcription/synthesis; neither endpoint stores it. Use fictional
+  notes in the demo. A production deployment needs processor terms and a DPIA.
+- Free-tier keys have a character budget; a long demo can exhaust TTS. Rotate a key that has been
+  shared in chat.
+
 ## Server connection
 
 On Vercel the app calls same-origin `/api/*`. For a local server, either run `npm run dev` (the Vite
@@ -85,7 +101,7 @@ the end-to-end tests run.
 ## Tests
 
 ```powershell
-npm.cmd --prefix carewell/tests test       # 30 unit tests: tier, extract, conversation, OpenRouter/OpenAI & report guards
+npm.cmd --prefix carewell/tests test       # 33 unit tests: tier, extract, conversation, voice, OpenRouter/OpenAI & report guards
 npm.cmd --prefix carewell/tests run test:e2e  # 24 Playwright tests across iPhone 13 & Pixel 7 viewports
 ```
 
