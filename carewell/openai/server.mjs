@@ -21,6 +21,7 @@ const conversation = createConversationHandler({
 const files = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/council.html', ['council.html', 'text/html; charset=utf-8']],
+  ['/report.html', ['report.html', 'text/html; charset=utf-8']],
   ['/manifest.webmanifest', ['manifest.webmanifest', 'application/manifest+json']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
   ...['app.mjs', 'api.mjs', 'conversation.mjs', 'storage.mjs', 'tier.mjs', 'sw.js'].map((path) => [`/${path}`, [path, 'text/javascript; charset=utf-8']]),

@@ -9,6 +9,12 @@ The prototype uses a built-in conversational responder. Enter a fictional care n
 
 The carer confirms factors and safety flags on the draft. The rules in `tier.mjs` use distinct factors from Monday-based weeks and apply R1–R6 in order. Safety flags apply to the check-in that recorded them. The saved tier is a snapshot. The prototype relies on the carer to flag safety concerns and never infers that silence means safety.
 
+## Care summary
+
+Open `/report.html` (linked from the header) for a printable carer-written summary: check-ins,
+incidents, safety flags and device signals. It is explicitly **not a statutory report**; unpaid
+carers have no routine reporting duty, and paid carers should follow their employer’s policy.
+
 ## Council view
 
 Open `/council.html` (linked at the bottom of the carer app) for the synthetic council dashboard:
