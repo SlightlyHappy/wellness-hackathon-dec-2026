@@ -1,3 +1,4 @@
+import * as api from './api.mjs';
 import { advance, createLog, relevantLogs } from './conversation.mjs';
 import { deleteLog, readLogs, saveLog } from './storage.mjs';
 import { factors, localDay, safetyFlags } from './tier.mjs';
@@ -15,6 +16,10 @@ const safetyReview = document.querySelector('#safety-review');
 const safetyReviewed = safetyReview.querySelector('input');
 const suggestions = document.querySelector('#signal-suggestions');
 const mode = document.querySelector('#conversation-mode');
+const serverStatus = document.querySelector('#server-status');
+const signals = document.querySelector('#signals');
+const signalList = document.querySelector('#signal-list');
+const signalSources = document.querySelector('#signal-sources');
 let savedLogs = [];
 let turns = [];
 let modelMessages = [];
@@ -124,6 +129,67 @@ function startCheckIn(focus = false) {
   if (focus) note.focus();
 }
 
+function mergeLogs(local, remote) {
+  const byId = new Map();
+  for (const log of [...local, ...remote]) {
+    if (log?.id) byId.set(log.id, log);
+  }
+  return [...byId.values()].sort((first, second) => String(second.savedAt).localeCompare(String(first.savedAt)));
+}
+
+function renderSignals(data) {
+  const features = data?.features;
+  if (!features) return;
+  const rows = [];
+  if (Number.isFinite(features.sleep?.debt7)) {
+    const total = Math.round(features.sleep.debt7);
+    rows.push(['Sleep debt, last 7 days', `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, '0')}m below target`]);
+  }
+  if (Number.isFinite(features.heart?.restingHrDelta)) {
+    rows.push(['Resting heart rate', `${features.heart.restingHrDelta > 0 ? '+' : ''}${features.heart.restingHrDelta} bpm vs your month`]);
+  }
+  if (Number.isFinite(features.heart?.hrvRatio)) {
+    rows.push(['HRV', `${Math.round(features.heart.hrvRatio * 100)}% of your usual`]);
+  }
+  if (Number.isFinite(features.activity?.stepsDeltaPct)) {
+    rows.push(['Activity', `${features.activity.stepsDeltaPct}% steps vs your month`]);
+  }
+  signalList.replaceChildren();
+  for (const [label, value] of rows) {
+    const name = document.createElement('dt');
+    name.textContent = label;
+    const reading = document.createElement('dd');
+    reading.textContent = value;
+    signalList.append(name, reading);
+  }
+  signalSources.textContent = `Source: ${data.sources?.join(', ') || 'demo'} · demo data`;
+  signals.hidden = rows.length === 0;
+}
+
+async function loadServer() {
+  try {
+    const [bio, catalogue, remote] = await Promise.all([
+      api.biometrics(),
+      api.providers(),
+      api.careLogs(),
+    ]);
+    renderSignals(bio);
+    const total = catalogue.providers?.length ?? 0;
+    const live = catalogue.providers?.filter((provider) => provider.mode === 'live').length ?? 0;
+    serverStatus.textContent = `Connected · ${total} device types${live ? ` · ${live} live` : ' · demo'}`;
+    serverStatus.dataset.state = 'online';
+    const merged = mergeLogs(savedLogs, remote.logs || []);
+    if (merged.length !== savedLogs.length) {
+      savedLogs = merged;
+      await Promise.all(merged.map((log) => saveLog(log).catch(() => {})));
+      renderHistory();
+    }
+  } catch {
+    serverStatus.textContent = 'Local mode · server unavailable';
+    serverStatus.dataset.state = 'offline';
+  }
+}
+
 function renderHistory() {
   history.replaceChildren();
   if (!savedLogs.length) {
@@ -153,6 +219,7 @@ function renderHistory() {
       remove.disabled = true;
       try {
         await deleteLog(log.id);
+        api.deleteCareLog(log.id).catch(() => {});
         savedLogs = savedLogs.filter((item) => item.id !== log.id);
         renderHistory();
         status.textContent = 'Care log deleted.';
@@ -246,6 +313,9 @@ logForm.addEventListener('submit', async (event) => {
     renderHistory();
     startCheckIn(true);
     status.textContent = 'Care log saved on this device.';
+    api.saveCareLog(log)
+      .then(() => { status.textContent = 'Care log saved on this device and synced to the server.'; })
+      .catch(() => { status.textContent = 'Care log saved on this device. Server sync is unavailable.'; });
   } catch {
     status.textContent = 'This browser could not save the log. Your draft is still here.';
   } finally {
@@ -268,14 +338,18 @@ try {
 } finally {
   send.disabled = false;
 }
+loadServer();
 
-fetch('/api/conversation', { cache: 'no-store', signal: AbortSignal.timeout(3_000) })
-  .then((response) => response.ok ? response.json() : null)
-  .then((result) => {
-    live = result?.enabled === true;
-    if (live) mode.textContent = 'Live demo · Use fictional care notes. Your messages and short, relevant log excerpts are sent to OpenAI.';
-  })
-  .catch(() => {});
+// The OpenAI server runs on 8001; the static PWA stays on the built-in responder.
+if (location.port === '8001' || new URLSearchParams(location.search).has('live')) {
+  fetch('/api/conversation', { cache: 'no-store', signal: AbortSignal.timeout(3_000) })
+    .then((response) => response.ok ? response.json() : null)
+    .then((result) => {
+      live = result?.enabled === true;
+      if (live) mode.textContent = 'Live demo · Use fictional care notes. Your messages and short, relevant log excerpts are sent to OpenAI.';
+    })
+    .catch(() => {});
+}
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});

@@ -46,6 +46,23 @@ CREATE TABLE IF NOT EXISTS events (
 );
 CREATE INDEX IF NOT EXISTS idx_events_note ON events(note_id);
 
+CREATE TABLE IF NOT EXISTS care_logs (
+  id           TEXT PRIMARY KEY,
+  user_id      TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  care         TEXT NOT NULL,
+  context      TEXT NOT NULL DEFAULT '',
+  occurred_on  TEXT,
+  captured_on  TEXT,
+  saved_at     TEXT NOT NULL,
+  factors      TEXT NOT NULL DEFAULT '[]',
+  safety_flags TEXT NOT NULL DEFAULT '[]',
+  tier_code    TEXT,
+  tier_label   TEXT,
+  tier_rule    TEXT,
+  created_at   TEXT NOT NULL DEFAULT (${now})
+);
+CREATE INDEX IF NOT EXISTS idx_care_logs_user_saved ON care_logs(user_id, saved_at DESC);
+
 CREATE TABLE IF NOT EXISTS biometric_daily (
   user_id        TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   date           TEXT NOT NULL,

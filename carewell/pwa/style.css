@@ -52,3 +52,14 @@ article p { margin-top: .55rem; }
 .install { padding-inline: .3rem; }
 .install summary { cursor: pointer; font-weight: 650; }
 .install p { margin-top: .55rem; }
+.header-links { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; justify-content: flex-end; }
+#server-status[data-state="online"] { color: #245c4e; }
+#server-status[data-state="offline"] { color: #6b5a2e; }
+#signal-list { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem 1rem; margin: 1rem 0 .35rem; }
+#signal-list dt { color: #4a5d57; }
+#signal-list dd { margin: 0; font-weight: 650; text-align: right; }
+.support { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; }
+.support li { border-top: 1px solid #d9e0d6; padding-top: .9rem; }
+.support li:first-child { border-top: 0; padding-top: 0; }
+.support h3 { margin-bottom: .25rem; }
+.support p { color: #4a5d57; }

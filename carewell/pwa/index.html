@@ -12,11 +12,17 @@
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
-  <header><a class="brand" href="./">Carewell</a><a href="#history">Care history</a></header>
+  <header><a class="brand" href="./">Carewell</a><div class="header-links"><span id="server-status" class="small" data-state="connecting">Connecting…</span><a href="#history">Care history</a></div></header>
   <main>
     <section class="intro" aria-labelledby="heading">
       <h1>Your care check-in</h1>
       <p>Talk through your day and save what you want to remember.</p>
+    </section>
+    <section class="card" id="signals" hidden aria-labelledby="signals-heading">
+      <h2 id="signals-heading">Your week at a glance</h2>
+      <p class="small">From connected devices. Demo data.</p>
+      <dl id="signal-list"></dl>
+      <p class="small" id="signal-sources"></p>
     </section>
     <section class="card" aria-label="Conversation">
       <p class="small" id="conversation-mode">Local demo · Use fictional care notes.</p>
@@ -53,6 +59,28 @@
       <h2 id="history-heading">Care history</h2>
       <p class="small">Saved in this browser on this device.</p>
       <div id="logs"></div>
+    </section>
+    <section class="card" id="support" aria-labelledby="support-heading">
+      <h2 id="support-heading">Support you may be able to get</h2>
+      <p class="small">Information, not advice. The council or DWP makes the decision.</p>
+      <ul class="support">
+        <li>
+          <h3><a href="https://www.gov.uk/carers-assessment" target="_blank" rel="noreferrer">Carer’s assessment</a></h3>
+          <p>Because you provide regular care, your council can assess what would help you.</p>
+        </li>
+        <li>
+          <h3><a href="https://www.gov.uk/carers-allowance" target="_blank" rel="noreferrer">Carer’s Allowance</a></h3>
+          <p>If you care for someone at least 35 hours a week and earn under the limit, you may qualify.</p>
+        </li>
+        <li>
+          <h3><a href="https://www.gov.uk/carers-leave" target="_blank" rel="noreferrer">Carer’s Leave</a></h3>
+          <p>You can take one week of unpaid leave per year from day one of employment.</p>
+        </li>
+        <li>
+          <h3><a href="https://www.carersuk.org/" target="_blank" rel="noreferrer">Carers UK</a></h3>
+          <p>Information and a helpline if you want to talk to someone.</p>
+        </li>
+      </ul>
     </section>
     <details class="install">
       <summary>Install on your phone</summary>

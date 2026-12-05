@@ -4,6 +4,15 @@ The prototype uses a built-in conversational responder. Enter a fictional care n
 
 The carer confirms factors and safety flags on the draft. The rules in `tier.mjs` use distinct factors from Monday-based weeks and apply R1–R6 in order. Safety flags apply to the check-in that recorded them. The saved tier is a snapshot. The prototype relies on the carer to flag safety concerns and never infers that silence means safety.
 
+## Server connection
+
+By default the PWA talks to `https://carewell-api.bearsystems.co.uk`. Override it with
+`?api=http://127.0.0.1:3100` or `window.CAREWELL_API_BASE`.
+
+On load it creates a demo session (`carer-1`), fetches `/api/biometrics` and `/api/providers`, and
+mirrors saved care logs to `/api/care-logs`. IndexedDB stays the local cache; if the API is
+unreachable the PWA stays in local mode and keeps working.
+
 ## Run locally
 
 From the repository root:

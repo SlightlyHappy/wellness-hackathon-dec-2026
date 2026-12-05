@@ -29,7 +29,7 @@ export async function readLogs() {
 }
 
 export function saveLog(log) {
-  return run('readwrite', (store) => store.add(log));
+  return run('readwrite', (store) => store.put(log));
 }
 
 export function deleteLog(id) {

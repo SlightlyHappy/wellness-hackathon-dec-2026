@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
@@ -14,6 +14,7 @@ import {
   providerConfigured,
 } from './providers.js'
 import { computeFeatures, mergeDaily } from './features.js'
+import { normaliseCareLog, rowToCareLog } from './careLogs.js'
 import { ensureSeeded, seedIfEmpty } from './seed.js'
 import {
   createSyncRun,
@@ -247,6 +248,65 @@ app.post('/api/import', requireUser, async (c) => {
   const source = validId(body.source) ? body.source : 'import'
   const written = upsertBiometricRows(userId, source, normaliseUnified(rows))
   return c.json({ source, received: rows.length, written })
+})
+
+// --- care log (the PWA's local-first records, mirrored server-side) -------
+
+app.post('/api/care-logs', requireUser, async (c) => {
+  const userId = c.get('userId')
+  let log
+  try {
+    log = normaliseCareLog(await c.req.json().catch(() => ({})))
+  } catch (err) {
+    return c.json({ error: err.message }, 400)
+  }
+
+  const id = log.id ?? randomUUID()
+  const existing = db.prepare('SELECT user_id FROM care_logs WHERE id = ?').get(id)
+  if (existing && existing.user_id !== userId) return c.json({ error: 'id_conflict' }, 409)
+
+  db.prepare(`
+    INSERT INTO care_logs
+      (id, user_id, care, context, occurred_on, captured_on, saved_at,
+       factors, safety_flags, tier_code, tier_label, tier_rule)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      care = excluded.care, context = excluded.context,
+      occurred_on = excluded.occurred_on, captured_on = excluded.captured_on,
+      saved_at = excluded.saved_at, factors = excluded.factors,
+      safety_flags = excluded.safety_flags, tier_code = excluded.tier_code,
+      tier_label = excluded.tier_label, tier_rule = excluded.tier_rule
+  `).run(
+    id,
+    userId,
+    log.care,
+    log.context,
+    log.occurredOn,
+    log.capturedOn,
+    log.savedAt,
+    JSON.stringify(log.factors),
+    JSON.stringify(log.safetyFlags),
+    log.tier?.code ?? null,
+    log.tier?.label ?? null,
+    log.tier?.rule ?? null,
+  )
+
+  const row = db.prepare('SELECT * FROM care_logs WHERE id = ? AND user_id = ?').get(id, userId)
+  return c.json(rowToCareLog(row), 201)
+})
+
+app.get('/api/care-logs', requireUser, (c) => {
+  const rows = db
+    .prepare('SELECT * FROM care_logs WHERE user_id = ? ORDER BY saved_at DESC')
+    .all(c.get('userId'))
+  return c.json({ logs: rows.map(rowToCareLog) })
+})
+
+app.delete('/api/care-logs/:id', requireUser, (c) => {
+  const result = db
+    .prepare('DELETE FROM care_logs WHERE id = ? AND user_id = ?')
+    .run(c.req.param('id'), c.get('userId'))
+  return c.json({ deleted: Number(result.changes) > 0 })
 })
 
 app.get('/api/connections', requireUser, (c) => {

@@ -22,7 +22,7 @@ const files = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/manifest.webmanifest', ['manifest.webmanifest', 'application/manifest+json']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
-  ...['app.mjs', 'conversation.mjs', 'storage.mjs', 'tier.mjs', 'sw.js'].map((path) => [`/${path}`, [path, 'text/javascript; charset=utf-8']]),
+  ...['app.mjs', 'api.mjs', 'conversation.mjs', 'storage.mjs', 'tier.mjs', 'sw.js'].map((path) => [`/${path}`, [path, 'text/javascript; charset=utf-8']]),
   ...['icon-192.png', 'icon-512.png'].map((path) => [`/${path}`, [path, 'image/png']]),
 ]);
 

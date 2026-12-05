@@ -11,12 +11,12 @@ existing Cloudflare Tunnel, consumed by the Vercel PWA.
 ## Current state (5 Dec, 12:25 UTC)
 
 **Done:** session auth, 11-provider catalog, live OAuth for Oura / Withings / WHOOP, mock sync,
-7/28-day features, JSON import, Open Wearables bridge key.
+7/28-day features, JSON import, care-log mirror for the PWA, Open Wearables bridge key.
 
-**Not built:** notes/extract, tier engine, support finder, council aggregate, PWA. Those are the
-next slice; do not assume the API surface covers them yet.
+**Not built:** notes/extract, server-side tier engine (the PWA currently runs the tier rules),
+support finder, council aggregate, PWA deploy. Do not assume the API surface covers them yet.
 
-Tests: `npm test` — 13 passing. Live: `https://carewell-api.bearsystems.co.uk/healthz`.
+Tests: `npm test` — 16 passing. Live: `https://carewell-api.bearsystems.co.uk/healthz`.
 
 ## Architecture
 
@@ -41,6 +41,9 @@ PWA (Vercel) ──Bearer──► carewell-api ──adapter──► provider 
 | POST | `/api/sync/:provider` | pull/normalise/upsert; body `{from,to,days,mode}` |
 | GET | `/api/biometrics?from=&to=` | raw rows, merged daily series, computed features |
 | POST | `/api/import` | `{source, rows[]}` — universal CSV/JSON escape hatch |
+| POST | `/api/care-logs` | upsert a PWA care log for the session user |
+| GET | `/api/care-logs` | list the session user's care logs |
+| DELETE | `/api/care-logs/:id` | delete one care log |
 | GET | `/api/connections` | provider connections for the session user |
 | GET | `/healthz` | liveness + DB check |
 
@@ -108,7 +111,7 @@ never receive `OPEN_WEARABLES_API_KEY`; it gets a single-use invitation code ins
 ```bash
 npm install
 cp .env.example .env
-npm test          # 13 tests, node --test
+npm test          # 16 tests, node --test
 npm run seed      # 3 personas, 60 days each
 npm start         # http://127.0.0.1:3100
 ```
