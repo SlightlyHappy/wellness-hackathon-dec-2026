@@ -4,6 +4,7 @@ const params = new URLSearchParams(location.search);
 const base = (params.get('api') || window.CAREWELL_API_BASE || '').replace(/\/$/, '');
 const tokenKey = 'carewell.token';
 const userKey = 'carewell.user';
+const personaKey = 'carewell.persona';
 let token = read(tokenKey);
 let userId = read(userKey);
 
@@ -22,6 +23,34 @@ function write(key, value) {
 
 export function serverUrl() {
   return base;
+}
+
+export function hasSession() {
+  return Boolean(token);
+}
+
+export function currentUserId() {
+  return userId;
+}
+
+export function signOut() {
+  token = null;
+  userId = null;
+  write(tokenKey, null);
+  write(userKey, null);
+}
+
+export function usePersona(id) {
+  write(personaKey, id);
+}
+
+function defaultPersona() {
+  return read(personaKey) || 'carer-1';
+}
+
+export async function start(persona = 'carer-1') {
+  signOut();
+  return connect(persona);
 }
 
 async function request(path, options = {}, authenticated = true) {
@@ -50,7 +79,7 @@ async function authed(path, options) {
   }
 }
 
-export async function connect(persona = 'carer-1') {
+export async function connect(persona = defaultPersona()) {
   if (token) return { token, userId };
   const session = await request('/api/session', {
     method: 'POST',
@@ -63,9 +92,22 @@ export async function connect(persona = 'carer-1') {
   return session;
 }
 
+export async function me() {
+  await connect();
+  return authed('/api/me');
+}
+
 export async function biometrics() {
   await connect();
   return authed('/api/biometrics');
+}
+
+export async function connectProvider(providerId) {
+  await connect();
+  return authed(`/api/connect/${encodeURIComponent(providerId)}`, {
+    method: 'POST',
+    body: JSON.stringify({ mode: 'mock' }),
+  });
 }
 
 export async function providers() {

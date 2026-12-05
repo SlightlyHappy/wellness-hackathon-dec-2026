@@ -1,15 +1,18 @@
 {
-  "id": "./",
-  "name": "Carewell",
+  "id": "/",
+  "name": "Carewell — a calmer record of caring",
   "short_name": "Carewell",
+  "description": "Turn a sentence about your caring day into a private care record, see the weeks that are stacking up, and find support you may be owed.",
   "lang": "en-GB",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "theme_color": "#f7f4eb",
-  "background_color": "#f7f4eb",
+  "theme_color": "#f4f5f1",
+  "background_color": "#f4f5f1",
+  "categories": ["health", "lifestyle", "productivity"],
   "icons": [
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

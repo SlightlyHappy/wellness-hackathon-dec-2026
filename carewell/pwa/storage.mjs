@@ -1,13 +1,28 @@
 let openDatabase;
+let databaseName = 'carewell';
+let openFor;
+
+// shortcut: one IndexedDB per account id, no migration from the single-user build.
+// Upgrade if the prototype ever holds real records that must survive the migration.
+export function useStore(userId) {
+  const next = userId ? `carewell-${userId}` : 'carewell';
+  if (next === databaseName) return;
+  databaseName = next;
+  openDatabase = undefined;
+  openFor = undefined;
+}
 
 function database() {
-  openDatabase ??= new Promise((resolve, reject) => {
-    const request = indexedDB.open('carewell', 1);
+  if (openFor === databaseName) return openDatabase;
+  openFor = databaseName;
+  openDatabase = new Promise((resolve, reject) => {
+    const request = indexedDB.open(databaseName, 1);
     request.onupgradeneeded = () => request.result.createObjectStore('logs', { keyPath: 'id' });
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   }).catch((error) => {
     openDatabase = undefined;
+    openFor = undefined;
     throw error;
   });
   return openDatabase;

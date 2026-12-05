@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f4eb">
-  <link rel="icon" type="image/png" href="./icon-192.png">
+  <meta name="theme-color" content="#f4f5f1">
+  <link rel="icon" type="image/png" href="/icon-192.png">
   <title>Carewell · Care summary</title>
   <style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #18332f; background: #f7f4eb; line-height: 1.5; }
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #0b3b2b; background: #f4f5f1; line-height: 1.5; }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body { margin: 0; }
     header, main { width: min(100% - 2rem, 48rem); margin-inline: auto; }
     header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 1.3rem; }
-    a { color: #28544b; text-underline-offset: .22em; }
+    a { color: #0b5c3d; text-underline-offset: .22em; }
     .brand { font-size: 1.22rem; font-weight: 750; text-decoration: none; }
     .pill { display: inline-block; padding: .18rem .55rem; border-radius: 999px; background: #f4eadd; color: #6b4700; font-size: .78rem; font-weight: 700; }
     .intro { padding: 1rem 0 1.1rem; }
@@ -21,27 +21,27 @@
     h1 { font: 500 clamp(2rem, 7vw, 3.2rem)/1.05 Georgia, serif; letter-spacing: -.045em; }
     h2 { font: 500 1.4rem/1.2 Georgia, serif; }
     h3 { font-size: .98rem; }
-    .intro p, .small { color: #4a5d57; }
+    .intro p, .small { color: #55625d; }
     .intro p { margin-top: .55rem; }
-    .card { background: #fffdf8; border: 1px solid #d9e0d6; border-radius: 1.15rem; padding: clamp(1rem, 3vw, 1.4rem); margin-bottom: 1rem; }
-    .log { border-top: 1px solid #d9e0d6; padding-block: .9rem; }
+    .card { background: #fffdf8; border: 1px solid #dbe0d8; border-radius: 1.15rem; padding: clamp(1rem, 3vw, 1.4rem); margin-bottom: 1rem; }
+    .log { border-top: 1px solid #dbe0d8; padding-block: .9rem; }
     .log:first-child { border-top: 0; padding-top: 0; }
     .log p { margin-top: .35rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .log .meta { color: #4a5d57; font-size: .84rem; }
+    .log .meta { color: #55625d; font-size: .84rem; }
     .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
-    .tag { border: 1px solid #d9e0d6; border-radius: 999px; padding: .12rem .5rem; font-size: .78rem; color: #4a5d57; }
-    .tag.tier { background: #e8f0e9; color: #234e45; font-weight: 650; }
+    .tag { border: 1px solid #dbe0d8; border-radius: 999px; padding: .12rem .5rem; font-size: .78rem; color: #55625d; }
+    .tag.tier { background: #e0f3e7; color: #0b5c3d; font-weight: 650; }
     .tag.alert { background: #fce1de; border-color: #e8b4ae; color: #6f1510; font-weight: 650; }
     #signal-list { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem 1rem; margin: .8rem 0 .3rem; }
-    #signal-list dt { color: #4a5d57; }
+    #signal-list dt { color: #55625d; }
     #signal-list dd { margin: 0; font-weight: 650; text-align: right; }
     .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 2rem; }
-    button, .button { min-height: 44px; padding: .55rem 1rem; border: 1px solid transparent; border-radius: .6rem; background: #234e45; color: #fff; font: inherit; font-weight: 650; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-    .button.secondary { background: transparent; color: #234e45; border-color: #879d92; }
+    button, .button { min-height: 44px; padding: .55rem 1rem; border: 1px solid transparent; border-radius: .6rem; background: #0b5c3d; color: #fff; font: inherit; font-weight: 650; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    .button.secondary { background: transparent; color: #0b5c3d; border-color: #879d92; }
     :focus-visible { outline: 3px solid #427c70; outline-offset: 3px; }
-    .notes { color: #4a5d57; font-size: .86rem; }
+    .notes { color: #55625d; font-size: .86rem; }
     .notes p + p { margin-top: .5rem; }
-    .support { margin: .7rem 0 0; padding-left: 1.1rem; color: #4a5d57; }
+    .support { margin: .7rem 0 0; padding-left: 1.1rem; color: #55625d; }
     .support li + li { margin-top: .35rem; }
     @media print {
       :root { background: #fff; }

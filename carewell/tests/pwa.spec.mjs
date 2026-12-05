@@ -1,18 +1,40 @@
 import { expect, test } from '@playwright/test';
 
+async function startDemo(page) {
+  await page.goto('/');
+  await page.locator('#hero-demo').click();
+  await expect(page.getByRole('heading', { name: 'Your week, in one place.' })).toBeVisible();
+}
+
+async function openScreen(page, name) {
+  await page.evaluate((screen) => { location.hash = `#/${screen}`; }, name);
+  await expect(page.locator(`.screen[data-screen="${name}"]`)).toBeVisible();
+}
+
+async function openCheckIn(page) {
+  await openScreen(page, 'checkin');
+  await expect(page.getByRole('heading', { name: 'How has today been?' })).toBeVisible();
+}
+
 async function send(page, message) {
   await page.getByLabel('Your message').fill(message);
-  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  const button = page.locator('#conversation button[type="submit"]');
+  await button.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+  await button.click();
 }
 
 test('opens as a PWA shell and preserves an edited check-in across reloads', async ({ page, context }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Your care check-in' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Read aloud' })).toBeVisible();
+  await expect(page.locator('#hero-demo')).toBeVisible();
   const manifest = await (await page.request.get('/manifest.webmanifest')).json();
   expect(manifest.display).toBe('standalone');
   for (const icon of manifest.icons) expect((await page.request.get(icon.src)).ok()).toBe(true);
+  await expect(page.getByRole('link', { name: 'Carewell home' }).first()).toBeVisible();
+
+  await startDemo(page);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => null));
+  await openCheckIn(page);
+  await expect(page.getByRole('button', { name: 'Read aloud' })).toBeVisible();
 
   await send(page, 'I was up twice with Dad last night.');
   await expect(page.locator('.carewell').last()).toContainText('affected your sleep');
@@ -33,9 +55,10 @@ test('opens as a PWA shell and preserves an edited check-in across reloads', asy
   await page.getByLabel('Date of care').fill(occurredOn);
   await page.getByRole('checkbox', { name: 'My sleep has been broken or poor' }).check();
   await page.getByRole('button', { name: 'Save log' }).click();
-  await expect(page.getByRole('status')).toHaveText('Care log saved on this device.');
+  await expect(page.getByRole('status').first()).toContainText('Care log saved on this device');
 
   const verifyLog = async () => {
+    await openScreen(page, 'home');
     const log = page.locator('#logs article');
     await expect(log).toHaveCount(1);
     await expect(log.getByRole('heading')).toHaveText(dateLabel);
@@ -49,7 +72,11 @@ test('opens as a PWA shell and preserves an edited check-in across reloads', asy
   const savedAt = await verifyLog();
   await page.reload();
   expect(await verifyLog()).toBe(savedAt);
-  const [record] = await page.evaluate(async () => (await import('/storage.mjs')).readLogs());
+  const [record] = await page.evaluate(async () => {
+    const storage = await import('/storage.mjs');
+    storage.useStore('carer-1');
+    return storage.readLogs();
+  });
   expect(record).toMatchObject({
     care: 'Helped Dad twice overnight.',
     context: 'Three nights this week.',
@@ -58,6 +85,7 @@ test('opens as a PWA shell and preserves an edited check-in across reloads', asy
     factors: ['sleep_disrupted'],
     safetyFlags: [],
   });
+  await openCheckIn(page);
   await send(page, 'Dad needed help again.');
   await expect(page.locator('.carewell').last()).toContainText('logged something similar');
   const href = await page.getByRole('link', { name: 'View related care log' }).getAttribute('href');
@@ -65,7 +93,6 @@ test('opens as a PWA shell and preserves an edited check-in across reloads', asy
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Your care check-in' })).toBeVisible();
   expect(await verifyLog()).toBe(savedAt);
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Delete log' }).click();
@@ -75,7 +102,8 @@ test('opens as a PWA shell and preserves an edited check-in across reloads', asy
 });
 
 test('a confirmed safety flag overrides the weekly work-impact rule', async ({ page }) => {
-  await page.goto('/');
+  await startDemo(page);
+  await openCheckIn(page);
   await send(page, 'I had to leave work early to help Dad.');
   await send(page, 'My plans changed at short notice.');
   await page.getByRole('checkbox', { name: 'Caring unexpectedly affected my work or study' }).check();
@@ -83,7 +111,11 @@ test('a confirmed safety flag overrides the weekly work-impact rule', async ({ p
   await expect(page.getByRole('alert')).toContainText('immediate danger');
   await page.getByRole('button', { name: 'Save log' }).click();
   await expect(page.locator('#logs article')).toContainText('Needs help now');
-  const [record] = await page.evaluate(async () => (await import('/storage.mjs')).readLogs());
+  const [record] = await page.evaluate(async () => {
+    const storage = await import('/storage.mjs');
+    storage.useStore('carer-1');
+    return storage.readLogs();
+  });
   expect(record).toMatchObject({
     factors: ['unplanned_work_impact'],
     safetyFlags: ['recipient_at_risk'],
@@ -92,7 +124,8 @@ test('a confirmed safety flag overrides the weekly work-impact rule', async ({ p
 });
 
 test('sets a support boundary and keeps unapproved drafts out of history', async ({ page }) => {
-  await page.goto('/');
+  await startDemo(page);
+  await openCheckIn(page);
   await send(page, 'What dose of medication should I give Dad?');
   await expect(page.locator('.carewell').last()).toContainText('ask a qualified health professional');
   await expect(page.getByRole('heading', { name: 'Review your care log' })).toBeHidden();
@@ -103,6 +136,7 @@ test('sets a support boundary and keeps unapproved drafts out of history', async
   await expect(page.getByLabel('What happened')).toHaveValue('I juggled caring around my work shift.');
   await page.getByRole('button', { name: 'Discard draft' }).click();
   await page.reload();
+  await openScreen(page, 'home');
   await expect(page.locator('#logs article')).toHaveCount(0);
 });
 
@@ -113,13 +147,16 @@ test('uses live suggestions while saving only signals the carer confirms', async
     sent.push(route.request().postDataJSON());
     return route.fulfill({ json: { topic: 'breaks', medicalRequest: false, factors: ['no_recent_break'], safetyFlags: [] } });
   });
-  await page.goto('/');
+  await page.goto('/?live=1');
+  await page.locator('#hero-demo').click();
+  await expect(page.getByRole('heading', { name: 'Your week, in one place.' })).toBeVisible();
+  await openCheckIn(page);
   await expect(page.locator('#conversation-mode')).toContainText('Live demo');
-  await send(page, 'I’ve been covering care for Dad.');
+  await send(page, "I've been covering care for Dad.");
   await expect(page.locator('.carewell').last()).toContainText('time to yourself');
-  await send(page, 'It’s been a few weeks.');
-  await expect(page.locator('#signal-suggestions')).toContainText('I haven’t had a break');
-  const factor = page.getByRole('checkbox', { name: 'I haven’t had a break from caring recently' });
+  await send(page, "It's been a few weeks.");
+  await expect(page.locator('#signal-suggestions')).toContainText(/I haven.t had a break/);
+  const factor = page.getByRole('checkbox', { name: /I haven.t had a break from caring recently/ });
   await expect(factor).not.toBeChecked();
   await factor.check();
   await page.getByRole('button', { name: 'Save log' }).click();
@@ -134,10 +171,13 @@ test('asks the carer to confirm or dismiss a suggested safety concern before sav
       ? { enabled: true }
       : { topic: 'incident', medicalRequest: false, factors: [], safetyFlags: ['recipient_at_risk'] },
   }));
-  await page.goto('/');
+  await page.goto('/?live=1');
+  await page.locator('#hero-demo').click();
+  await expect(page.getByRole('heading', { name: 'Your week, in one place.' })).toBeVisible();
+  await openCheckIn(page);
   await expect(page.locator('#conversation-mode')).toContainText('Live demo');
   await send(page, 'I am worried about Dad.');
-  const review = page.getByRole('checkbox', { name: 'I’ve reviewed the suggested safety concerns and none applies.' });
+  const review = page.getByRole('checkbox', { name: /I have reviewed the suggested safety concerns/ });
   await expect(review).toBeVisible();
   await page.getByRole('button', { name: 'Save log' }).click();
   await expect(page.locator('#logs article')).toHaveCount(0);
@@ -145,4 +185,28 @@ test('asks the carer to confirm or dismiss a suggested safety concern before sav
   await expect(review).toBeHidden();
   await page.getByRole('button', { name: 'Save log' }).click();
   await expect(page.locator('#logs article')).toContainText('Needs help now');
+});
+
+test('creates a passwordless account, survives reloads and signs out to the landing page', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#hero-create').click();
+  await page.getByLabel('Your name').fill('Nina Alvarez');
+  await page.getByLabel('Email').fill('nina@example.com');
+  await page.getByRole('checkbox', { name: /I understand Carewell is a wellbeing tool/ }).check();
+  await page.getByRole('button', { name: 'Create my account' }).click();
+  await expect(page.getByRole('heading', { name: 'Your week, in one place.' })).toBeVisible();
+  await expect(page.locator('#greeting')).toContainText('Nina');
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Your week, in one place.' })).toBeVisible();
+
+  await openScreen(page, 'profile');
+  await expect(page.locator('#profile-name')).toHaveText('Nina Alvarez');
+  await expect(page.locator('#profile-email')).toHaveText('nina@example.com');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.locator('#hero-demo')).toBeVisible();
+  await expect(page.locator('#returning')).toContainText('Nina');
+
+  await page.locator('#returning-continue').click();
+  await expect(page.getByRole('heading', { name: 'Your week, in one place.' })).toBeVisible();
 });
