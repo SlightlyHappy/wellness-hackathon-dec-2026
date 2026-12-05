@@ -1,6 +1,6 @@
 # Carewell
 
-Status: **planning only. No code.** Working name.
+Status: **R0 build in progress (5 Dec).** Backend live at https://carewell-api.bearsystems.co.uk; PWA next. Working name.
 
 An AI co-pilot for unpaid carers. A carer speaks or types a note and gets a structured care log, a transparent strain indicator, a clear next step (traffic light), and the UK support they are owed. Councils, NHS bodies and employers see only privacy-protected aggregates.
 
