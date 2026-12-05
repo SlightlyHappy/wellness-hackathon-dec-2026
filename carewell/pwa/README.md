@@ -1,5 +1,7 @@
 # Carewell PWA
 
+**Live demo:** https://carewell.bearsystems.co.uk
+
 The prototype uses a built-in conversational responder. Enter a fictional care note, answer the follow-up, review the draft, and save it. Start a second check-in on the same device and mention the same person or topic to exercise local history.
 
 The carer confirms factors and safety flags on the draft. The rules in `tier.mjs` use distinct factors from Monday-based weeks and apply R1–R6 in order. Safety flags apply to the check-in that recorded them. The saved tier is a snapshot. The prototype relies on the carer to flag safety concerns and never infers that silence means safety.
@@ -21,7 +23,7 @@ From the repository root:
 python -m http.server 8000 --directory carewell/pwa
 ```
 
-Open http://localhost:8000. Use the Vercel HTTPS URL for testing on another device.
+Open http://localhost:8000. Use the live HTTPS URL for testing on another device.
 
 Try “I was up twice with Dad last night”, answer “Three nights this week”, then edit and save the draft. Reload and enter “Dad needed help again” to see the link to the saved log.
 
