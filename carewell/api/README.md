@@ -8,6 +8,16 @@ existing Cloudflare Tunnel, consumed by the Vercel PWA.
 - Synthetic data only
 - OAuth tokens and provider secrets live here, never in the browser
 
+## Current state (5 Dec, 12:25 UTC)
+
+**Done:** session auth, 11-provider catalog, live OAuth for Oura / Withings / WHOOP, mock sync,
+7/28-day features, JSON import, Open Wearables bridge key.
+
+**Not built:** notes/extract, tier engine, support finder, council aggregate, PWA. Those are the
+next slice; do not assume the API surface covers them yet.
+
+Tests: `npm test` — 13 passing. Live: `https://carewell-api.bearsystems.co.uk/healthz`.
+
 ## Architecture
 
 ```
@@ -31,6 +41,7 @@ PWA (Vercel) ──Bearer──► carewell-api ──adapter──► provider 
 | POST | `/api/sync/:provider` | pull/normalise/upsert; body `{from,to,days,mode}` |
 | GET | `/api/biometrics?from=&to=` | raw rows, merged daily series, computed features |
 | POST | `/api/import` | `{source, rows[]}` — universal CSV/JSON escape hatch |
+| GET | `/api/connections` | provider connections for the session user |
 | GET | `/healthz` | liveness + DB check |
 
 All `/api/*` except `/api/session`, `/api/ping`, `/api/providers` need
@@ -42,8 +53,8 @@ All `/api/*` except `/api/session`, `/api/ping`, `/api/providers` need
 |---|---|---|
 | `mock` | demo | deterministic data, no credentials |
 | `oura` | live-capable | full OAuth + fetch adapter; set `OURA_CLIENT_ID`/`OURA_CLIENT_SECRET` |
-| `withings` | mock | normaliser ready; OAuth exchange not wired |
-| `whoop` | mock | normaliser ready; OAuth exchange not wired |
+| `withings` | live-capable | OAuth + nonce/signature exchange + sleep normaliser |
+| `whoop` | live-capable | OAuth + form exchange + recovery/sleep normaliser |
 | `google-health` | mock | Fitbit/Pixel; replaces dead Fitbit Web API |
 | `garmin` | partner | demo data only; Health API needs approval |
 | `dexcom` | partner | glucose not ingested yet |
@@ -97,7 +108,7 @@ never receive `OPEN_WEARABLES_API_KEY`; it gets a single-use invitation code ins
 ```bash
 npm install
 cp .env.example .env
-npm test          # 8 tests, node --test
+npm test          # 13 tests, node --test
 npm run seed      # 3 personas, 60 days each
 npm start         # http://127.0.0.1:3100
 ```

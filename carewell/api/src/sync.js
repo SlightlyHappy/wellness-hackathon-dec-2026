@@ -38,7 +38,7 @@ export function saveMockConnection(userId, provider) {
     VALUES (?, ?, 'mock', strftime('%Y-%m-%dT%H:%M:%fZ','now'))
     ON CONFLICT(user_id, provider) DO UPDATE SET
       mode = 'mock', access_token = NULL, refresh_token = NULL,
-      expires_at = NULL, revoked_at = NULL,
+      expires_at = NULL, provider_user_id = NULL, revoked_at = NULL,
       connected_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
   `).run(userId, provider)
 }
