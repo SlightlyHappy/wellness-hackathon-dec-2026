@@ -101,7 +101,7 @@ the end-to-end tests run.
 ## Tests
 
 ```powershell
-npm.cmd --prefix carewell/tests test       # 33 unit tests: tier, extract, conversation, voice, OpenRouter/OpenAI & report guards
+npm.cmd --prefix carewell/tests test       # 53 unit tests: tier, extraction, holdout, conversation, voice, OpenRouter/OpenAI & report guards
 npm.cmd --prefix carewell/tests run test:e2e  # 24 Playwright tests across iPhone 13 & Pixel 7 viewports
 ```
 
