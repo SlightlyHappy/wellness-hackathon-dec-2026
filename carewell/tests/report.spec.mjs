@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('carewell.seeded.carer-1', '1'); } catch {} });
+});
+
 async function saveExampleLogs(page) {
   await page.goto('/');
   await page.locator('#hero-demo').click();

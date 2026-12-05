@@ -1,4 +1,4 @@
-const cacheName = 'carewell-app-v9';
+const cacheName = 'carewell-app-v10';
 
 self.addEventListener('install', () => self.skipWaiting());
 

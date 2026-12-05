@@ -1,5 +1,7 @@
 import * as api from './api.mjs';
 import { advance, createLog, relevantLogs } from './conversation.mjs';
+import { extractSignals, inferDate, mergeSignals } from './extract.mjs';
+import { demoDiary } from './demo-seed.mjs';
 import { useStore, deleteLog, readLogs, saveLog } from './storage.mjs';
 import { evaluateTier, factors, localDay, safetyFlags, weeklyFactors } from './tier.mjs';
 
@@ -118,6 +120,17 @@ function openAuth({ create = false } = {}) {
 
 /* ---------- app lifecycle ---------- */
 
+async function seedDemo(userId) {
+  // Only the shared demo persona, only once per browser, only when the diary is empty.
+  const key = `carewell.seeded.${userId}`;
+  try {
+    if (account || savedLogs.length || localStorage.getItem(key) || !localStorage.getItem(demoKey)) return;
+    localStorage.setItem(key, '1');
+  } catch { return; }
+  const seeded = demoDiary();
+  for (const log of seeded) await saveLog(log);
+  savedLogs = await readLogs();
+}
 async function enterApp() {
   const userId = api.currentUserId() || account?.persona || 'carer-1';
   api.usePersona(userId);
@@ -131,6 +144,7 @@ async function enterApp() {
   renderHistoryPlaceholder();
   try {
     savedLogs = await readLogs();
+    await seedDemo(userId);
     renderHistory();
     renderTier();
   } catch {
@@ -613,18 +627,20 @@ conversation.addEventListener('submit', async (event) => {
   note.value = '';
   status.textContent = '';
   send.disabled = true;
-  let incoming;
+  // The on-device reader always runs; the optional model only adds to it.
+  const local = { ...extractSignals(newTurns.join('\n')), medicalRequest: extractSignals(text).medicalRequest };
+  let modelResult = null;
   if (live) {
-    status.textContent = 'Carewell is checking your note…';
+    status.textContent = 'Carewell is reading your note…';
     try {
-      incoming = await modelSignals(text);
-      suggestionsForCheckIn = incoming;
+      modelResult = await modelSignals(text);
       status.textContent = '';
     } catch {
-      suggestionsForCheckIn = null;
-      status.textContent = 'Live replies are unavailable. Using the built-in check-in for this turn.';
+      status.textContent = '';
     }
   }
+  const incoming = mergeSignals(local, modelResult);
+  suggestionsForCheckIn = incoming;
   const result = advance(newTurns, savedLogs, incoming);
   if (result.recordTurn !== false) {
     turns = newTurns;
@@ -641,8 +657,13 @@ conversation.addEventListener('submit', async (event) => {
     ...(suggestionsForCheckIn?.factors ?? []).map((value) => Object.hasOwn(factors, value) ? factors[value] : null),
     ...(suggestionsForCheckIn?.safetyFlags ?? []).map((value) => Object.hasOwn(safetyFlags, value) ? safetyFlags[value] : null),
   ].filter(Boolean);
+  const dated = inferDate(newTurns.join('\n'), localDay());
+  logForm.elements.namedItem('occurredOn').value = dated;
+  for (const input of $$('#factors input[name="factors"]')) {
+    input.checked = (suggestionsForCheckIn?.factors ?? []).includes(input.value);
+  }
   if (suggestedChoices.length) {
-    suggestions.textContent = `Please confirm what applies. Suggested from your check-in: ${suggestedChoices.join(' · ')}.`;
+    suggestions.textContent = `Carewell pre-selected what it heard in your note: ${suggestedChoices.join(' · ')}. Check each one and change anything that is not right.`;
     suggestions.hidden = false;
   }
   conversation.hidden = true;
@@ -785,15 +806,23 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
-// The live model is opt-in: only the local OpenAI server or an explicit ?live=1.
-if (location.port === '8001' || new URLSearchParams(location.search).has('live')) {
+// The model is optional. When the server has one configured the note is also sent for classification;
+// otherwise everything is read on this device. ?local=1 forces on-device only.
+if (!new URLSearchParams(location.search).has('local')) {
   fetch('/api/conversation', { cache: 'no-store', signal: AbortSignal.timeout(3_000) })
     .then((response) => response.ok ? response.json() : null)
     .then((result) => {
       live = result?.enabled === true;
-      if (live) mode.textContent = 'Live demo · Use fictional care notes. Your messages and short, relevant log excerpts are sent to OpenAI.';
+      if (live) mode.textContent = 'Smart reading on · Use fictional care notes. Your note is sent to an AI model to pick out what it describes, and is not stored.';
     })
     .catch(() => {});
+}
+
+for (const chip of $$('[data-sample]')) {
+  chip.addEventListener('click', () => {
+    note.value = chip.dataset.sample;
+    note.focus();
+  });
 }
 
 // Restore an existing session or account, otherwise show the marketing site.

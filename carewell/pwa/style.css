@@ -607,3 +607,9 @@ fieldset input { width: auto; margin: 0; accent-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* sample-note chips */
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 12px; }
+.chip { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line, #cfd6cc); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: .9rem; cursor: pointer; }
+.chip:hover { background: rgba(31,77,58,.08); }
+.chip:focus-visible { outline: 3px solid #1f4d3a; outline-offset: 2px; }

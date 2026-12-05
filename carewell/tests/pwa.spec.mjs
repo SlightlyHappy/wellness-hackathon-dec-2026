@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
 
+// The demo opens with a seeded fictional diary; most tests want an empty one.
+test.beforeEach(async ({ page }, info) => {
+  if (info.title.includes('seeded')) return;
+  await page.addInitScript(() => { try { localStorage.setItem('carewell.seeded.carer-1', '1'); } catch {} });
+});
+
 async function startDemo(page) {
   await page.goto('/');
   await page.locator('#hero-demo').click();
@@ -151,14 +157,13 @@ test('uses live suggestions while saving only signals the carer confirms', async
   await page.locator('#hero-demo').click();
   await expect(page.getByRole('heading', { name: 'Your week, in one place.' })).toBeVisible();
   await openCheckIn(page);
-  await expect(page.locator('#conversation-mode')).toContainText('Live demo');
+  await expect(page.locator('#conversation-mode')).toContainText('Smart reading on');
   await send(page, "I've been covering care for Dad.");
   await expect(page.locator('.carewell').last()).toContainText('time to yourself');
   await send(page, "It's been a few weeks.");
   await expect(page.locator('#signal-suggestions')).toContainText(/I haven.t had a break/);
   const factor = page.getByRole('checkbox', { name: /I haven.t had a break from caring recently/ });
-  await expect(factor).not.toBeChecked();
-  await factor.check();
+  await expect(factor).toBeChecked();
   await page.getByRole('button', { name: 'Save log' }).click();
   await expect(page.locator('#logs article')).toContainText('Stretched');
   expect(sent).toHaveLength(2);
@@ -175,7 +180,7 @@ test('asks the carer to confirm or dismiss a suggested safety concern before sav
   await page.locator('#hero-demo').click();
   await expect(page.getByRole('heading', { name: 'Your week, in one place.' })).toBeVisible();
   await openCheckIn(page);
-  await expect(page.locator('#conversation-mode')).toContainText('Live demo');
+  await expect(page.locator('#conversation-mode')).toContainText('Smart reading on');
   await send(page, 'I am worried about Dad.');
   const review = page.getByRole('checkbox', { name: /I have reviewed the suggested safety concerns/ });
   await expect(review).toBeVisible();
@@ -211,4 +216,19 @@ test('creates a passwordless account, survives reloads and signs out to the land
 
   await page.locator('#returning-continue').click();
   await expect(page.getByRole('heading', { name: 'Your week, in one place.' })).toBeVisible();
+});
+
+
+test('the seeded demo diary gives Home and the report a first-run picture, and the sample chip drafts a pre-ticked log', async ({ page }) => {
+  await startDemo(page);
+  await expect(page.locator('#logs article')).toHaveCount(5);
+  await expect(page.locator('#tier-label')).not.toHaveText(/Steady|No check-in yet/);
+  await openCheckIn(page);
+  await page.getByRole('button', { name: 'A rough night' }).click();
+  await page.locator('#conversation button[type="submit"]').click();
+  await send(page, 'It has been a few days now.');
+  await expect(page.getByRole('checkbox', { name: 'My sleep has been broken or poor' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Caring unexpectedly affected my work or study' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Something went wrong for the person I care for' })).toBeChecked();
+  await expect(page.getByLabel('Date of care')).not.toHaveValue('');
 });

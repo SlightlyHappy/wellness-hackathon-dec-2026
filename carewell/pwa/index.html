@@ -344,6 +344,12 @@
           <form id="conversation">
             <label for="note">Your message</label>
             <textarea id="note" rows="3" maxlength="1500" required aria-describedby="dictation" placeholder="Mum refused her tablets again, and I have not slept since Tuesday…"></textarea>
+            <div class="chips" role="group" aria-label="Try a sample note">
+              <span class="fine">Try a sample:</span>
+              <button type="button" class="chip" data-sample="Mum fell overnight and I barely slept. I had to leave work early and I don't know if the council can help.">A rough night</button>
+              <button type="button" class="chip" data-sample="Dad refused his tablets again. I haven't had a break all week and I'm worried about money.">A hard week</button>
+              <button type="button" class="chip" data-sample="A quiet day. Mum had a good morning and we went for a short walk.">An ordinary day</button>
+            </div>
             <p id="dictation" class="fine">Type, or use the microphone on your phone keyboard to dictate.</p>
             <button type="submit">Send</button>
           </form>
