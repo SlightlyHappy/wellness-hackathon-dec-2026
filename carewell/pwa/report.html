@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f1">
+  <title>Care evidence report · Carewell</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./report.css">
+  <script type="module" src="./report.mjs"></script>
+</head>
+<body class="report-page">
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 20.5S4 15.2 4 8.9A4.1 4.1 0 0 1 12 6a4.1 4.1 0 0 1 8 2.9c0 6.3-8 11.6-8 11.6Z" fill="currentColor" stroke="none"/><path d="M7.5 12.5h2.2l1.1-2.4 1.8 4.8 1.2-2.4h2.7" fill="none" stroke="#f4f5f1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="4" y="8" width="16" height="9" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+  </svg>
+
+  <header class="report-head">
+    <a class="brand" href="/#/home"><svg class="icon brand-icon" aria-hidden="true"><use href="#i-logo"/></svg><span>Carewell</span></a>
+    <a class="report-back" href="/#/home">Back to your week<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </header>
+
+  <main class="report-main">
+    <section class="report-intro" aria-labelledby="report-heading">
+      <p class="eyebrow">For assessments and claims</p>
+      <h1 id="report-heading">Care evidence report</h1>
+      <p class="lede">Choose who the report is for, select the entries about that person, and review it before sharing. It is built on this device from your own diary — not a statutory report, and nothing is sent to the recipient.</p>
+    </section>
+
+    <p class="report-empty card" id="report-empty" hidden>
+      <strong>No care entries on this device yet.</strong>
+      Open Carewell, save a check-in, then come back. Your diary never leaves this browser.
+    </p>
+
+    <form class="card" id="report-form">
+      <fieldset id="report-controls" disabled>
+        <legend>Report details</legend>
+        <label for="report-route">Who is the report for?</label>
+        <select id="report-route">
+          <option value="assessment">Council carer’s assessment</option>
+          <option value="councilDirectPayment">Council direct payment</option>
+          <option value="continuingHealthcare">NHS Continuing Healthcare</option>
+          <option value="healthBudget">NHS personal health budget</option>
+          <option value="allowance">Carer’s Allowance (England &amp; Wales)</option>
+        </select>
+        <div class="report-dates">
+          <label for="report-start">From <input id="report-start" type="date"></label>
+          <label for="report-end">To <input id="report-end" type="date"></label>
+        </div>
+        <label class="report-check"><input id="include-undated" type="checkbox"> Show entries without a date of care</label>
+        <p class="small">Select the entries about the person this report covers.</p>
+        <div id="report-entries" aria-label="Select entries for this report"></div>
+        <label for="report-statement">Carer’s statement (optional)</label>
+        <textarea id="report-statement" rows="3" maxlength="2500" placeholder="Add your name, who this report is about, verified hours or other details you want to share."></textarea>
+        <div class="actions">
+          <button type="submit" id="build-report" disabled>Build report on this device</button>
+          <button type="submit" id="group-report" value="model" class="secondary" hidden>Group entries with AI</button>
+        </div>
+        <p class="small" id="report-model-help" hidden>AI grouping sends the selected notes and dates to this app’s configured model service. Use fictional entries in the demo.</p>
+      </fieldset>
+    </form>
+
+    <p id="report-status" role="status"></p>
+    <div class="actions" id="report-actions" hidden>
+      <button type="button" id="print-report"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg> Print or save as PDF</button>
+    </div>
+    <article class="card" id="report-preview" tabindex="-1" hidden></article>
+
+    <p class="fine report-fine">Supporting evidence for an assessment or claim. The council, NHS or DWP makes the decision. Check dates and timings against your records before sharing.</p>
+  </main>
+
+
+</body>
+</html>

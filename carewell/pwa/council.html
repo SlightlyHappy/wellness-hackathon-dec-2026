@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5f1">
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <title>Carewell · Council view (synthetic)</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #0b3b2b; background: #f4f5f1; line-height: 1.5; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    header, main { width: min(100% - 2rem, 62rem); margin-inline: auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 1.4rem; }
+    a { color: #0b5c3d; text-underline-offset: .22em; }
+    .brand { font-size: 1.22rem; font-weight: 750; text-decoration: none; }
+    .pill { display: inline-block; padding: .18rem .55rem; border-radius: 999px; background: #f4eadd; color: #6b4700; font-size: .78rem; font-weight: 700; }
+    .intro { padding: 1.2rem 0 1.1rem; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font: 500 clamp(2.1rem, 6vw, 3.6rem)/1.05 Georgia, serif; letter-spacing: -.045em; }
+    h2 { font: 500 1.5rem/1.2 Georgia, serif; }
+    h3 { font-size: 1rem; }
+    .intro p, .small { color: #55625d; }
+    .intro p { margin-top: .6rem; max-width: 46rem; }
+    .card { background: #fffdf8; border: 1px solid #dbe0d8; border-radius: 1.25rem; padding: clamp(1rem, 3vw, 1.4rem); margin-bottom: 1rem; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin-bottom: 1rem; }
+    .stat { background: #fffdf8; border: 1px solid #dbe0d8; border-radius: 1rem; padding: 1rem; }
+    .stat strong { display: block; font: 500 1.9rem/1 Georgia, serif; letter-spacing: -.03em; }
+    .stat span { display: block; color: #55625d; font-size: .86rem; margin-top: .25rem; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: .8rem; }
+    button { min-height: 44px; padding: .5rem .9rem; border: 1px solid #879d92; border-radius: .6rem; background: transparent; color: #0b5c3d; font: inherit; font-weight: 650; cursor: pointer; }
+    button:hover { background: #e0f3e7; }
+    :focus-visible { outline: 3px solid #427c70; outline-offset: 3px; }
+    .refusal { border: 1px solid #8e1b14; background: #fce1de; color: #6f1510; border-radius: .8rem; padding: .8rem 1rem; margin-bottom: 1rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    caption { text-align: left; color: #55625d; padding-bottom: .6rem; }
+    th, td { text-align: right; padding: .55rem .4rem; border-top: 1px solid #dbe0d8; vertical-align: top; }
+    th:first-child, td:first-child { text-align: left; }
+    thead th { border-top: 0; color: #55625d; font-weight: 650; font-size: .8rem; }
+    tbody tr:hover { background: #fbf7ef; }
+    .suppressed { border: 1px dashed #8a6a2f; background: #fff1c7; color: #6b4700; border-radius: .35rem; padding: .08rem .4rem; font-weight: 700; cursor: pointer; }
+    .row-suppressed td { color: #6b4700; background: #fff8e5; }
+    .bar-row { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 5rem; gap: .7rem; align-items: center; margin: .55rem 0; }
+    .bar { display: flex; height: 1.5rem; border-radius: 999px; overflow: hidden; background: #ece7da; border: 1px solid #dbe0d8; }
+    .bar span { display: block; min-width: 2px; }
+    .steady { background: #14532d; }
+    .stretched { background: #6b4700; }
+    .under { background: #8a3b00; }
+    .red { background: #8e1b14; }
+    .suppressed-bar { background: repeating-linear-gradient(45deg, #e8e2d4, #e8e2d4 6px, #f4f5f1 6px, #f4f5f1 12px); }
+    .legend { display: flex; gap: 1rem; flex-wrap: wrap; color: #55625d; font-size: .82rem; margin-top: .8rem; }
+    .legend i { display: inline-block; width: .8rem; height: .8rem; border-radius: .2rem; margin-right: .3rem; vertical-align: -1px; }
+    .levers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
+    .lever { border: 1px solid #dbe0d8; border-radius: .9rem; padding: .9rem; }
+    .lever strong { display: block; font-size: 1.15rem; margin-top: .2rem; }
+    .lever p { color: #55625d; font-size: .86rem; margin-top: .35rem; }
+    .notes { color: #55625d; font-size: .84rem; }
+    .notes p + p { margin-top: .45rem; }
+    .back { display: inline-block; margin-top: 1rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 760px) {
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .levers { grid-template-columns: 1fr; }
+      table { font-size: .82rem; }
+      th, td { padding: .45rem .25rem; }
+      .bar-row { grid-template-columns: 5.5rem minmax(0, 1fr); }
+      .bar-row > span:last-child { grid-column: 2; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/#/home">Carewell</a>
+    <span class="pill">Synthetic data · not real carers</span>
+  </header>
+  <main>
+    <section class="intro">
+      <h1>Where carers are under strain</h1>
+      <p>Area-level, privacy-protected insight for councils and NHS partners. Aggregates only, above a minimum group size. No individual carer is ever visible.</p>
+    </section>
+
+    <section class="cards" aria-label="Summary">
+      <div class="stat"><strong>1,085</strong><span>synthetic carers</span></div>
+      <div class="stat"><strong>4</strong><span>areas</span></div>
+      <div class="stat"><strong>2</strong><span>areas with tier breakdowns</span></div>
+      <div class="stat"><strong>5</strong><span>cells or areas suppressed</span></div>
+    </section>
+
+    <section class="card" aria-labelledby="table-heading">
+      <div class="toolbar">
+        <h2 id="table-heading">Tier by area</h2>
+        <button type="button" id="try-drill">Try to drill into a small group</button>
+      </div>
+      <p class="refusal" id="refusal" role="alert" hidden></p>
+      <table>
+        <caption>Counts of synthetic carers by tier. Cells below 10 are suppressed. k = 10.</caption>
+        <thead>
+          <tr><th scope="col">Area</th><th scope="col">Carers</th><th scope="col">Steady</th><th scope="col">Stretched</th><th scope="col">Under strain</th><th scope="col">Needs help now</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="legend" aria-label="Legend">
+        <span><i class="steady"></i>Steady</span>
+        <span><i class="stretched"></i>Stretched</span>
+        <span><i class="under"></i>Under strain</span>
+        <span><i class="red"></i>Needs help now</span>
+        <span><i class="suppressed-bar"></i>Suppressed (cell below k)</span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="chart-heading">
+      <h2 id="chart-heading">Share of carers by tier</h2>
+      <p class="small">Click a striped bar to see why it is hidden.</p>
+      <div id="bars"></div>
+    </section>
+
+    <section class="card" aria-labelledby="levers-heading">
+      <h2 id="levers-heading">Policy levers</h2>
+      <p class="small">Synthetic illustrative estimates from the demo data, not causal claims.</p>
+      <div class="levers" style="margin-top:1rem">
+        <div class="lever"><h3>Carer’s assessment uptake</h3><strong>38% → 51%</strong><p>Earlier signposting and a pre-filled request.</p></div>
+        <div class="lever"><h3>Flexible working approved</h3><strong>44% → 62%</strong><p>Manager guidance and a carer’s leave policy.</p></div>
+        <div class="lever"><h3>Carer’s leave uptake</h3><strong>12% → 19%</strong><p>Paid or top-up leave removes the affordability barrier.</p></div>
+      </div>
+    </section>
+
+    <section class="card notes" aria-labelledby="notes-heading">
+      <h2 id="notes-heading" class="sr-only">Data notes</h2>
+      <p><strong>Privacy:</strong> minimum group size 10, cell suppression and complementary suppression. The gate fails closed: if a group is too small, the answer is “suppressed”, never a row.</p>
+      <p><strong>This is a demo.</strong> The data is synthetic. The production gate is a separate service; organisation views never read individual rows.</p>
+      <a class="back" href="/#/home">← Back to the carer app</a>
+    </section>
+  </main>
+
+  <script type="module">
+    const K = 10;
+    const areas = [
+      { code: 'E09000001', name: 'Area A', n: 640, steady: 333, stretched: 192, under: 90, red: 25 },
+      { code: 'E09000002', name: 'Area B', n: 420, steady: 256, stretched: 109, under: 42, red: 13 },
+      { code: 'E09000003', name: 'Area C', n: 18, steady: 8, stretched: 6, under: 3, red: 1 },
+      { code: 'E09000004', name: 'Area D', n: 7, steady: 3, stretched: 2, under: 1, red: 1 },
+    ];
+    const rows = document.querySelector('#rows');
+    const bars = document.querySelector('#bars');
+    const refusal = document.querySelector('#refusal');
+
+    function refuse(reason) {
+      refusal.hidden = false;
+      refusal.textContent = reason;
+      refusal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cell(value, area) {
+      if (value < K) {
+        return `<button type="button" class="suppressed" aria-label="Suppressed: ${area.name}" data-area="${area.name}" data-value="${value}">—</button>`;
+      }
+      return String(value);
+    }
+
+    for (const area of areas) {
+      const tr = document.createElement('tr');
+      if (area.n < K) {
+        tr.className = 'row-suppressed';
+        tr.innerHTML = `<td>${area.name}<br><span class="small">${area.code}</span></td><td colspan="5">Suppressed: fewer than ${K} carers in this area</td>`;
+      } else {
+        tr.innerHTML = `<td>${area.name}<br><span class="small">${area.code}</span></td><td>${area.n.toLocaleString('en-GB')}</td><td>${cell(area.steady, area)}</td><td>${cell(area.stretched, area)}</td><td>${cell(area.under, area)}</td><td>${cell(area.red, area)}</td>`;
+      }
+      rows.append(tr);
+    }
+
+    document.querySelectorAll('.suppressed').forEach((button) => {
+      button.addEventListener('click', () => {
+        refuse(`Suppressed: ${button.dataset.value} carers in ${button.dataset.area} is below the minimum group size of ${K}. Showing it could identify someone, so the gate returns nothing.`);
+      });
+    });
+
+    document.querySelector('#try-drill').addEventListener('click', () => {
+      refuse(`Refused. Area C has 18 carers, but each tier cell is below ${K}. The privacy gate fails closed rather than exposing a small group.`);
+    });
+
+    for (const area of areas) {
+      const row = document.createElement('div');
+      row.className = 'bar-row';
+      if (area.n < K || Math.min(area.steady, area.stretched, area.under, area.red) < K) {
+        row.innerHTML = `<span>${area.name}</span><span class="bar suppressed-bar" role="img" aria-label="${area.name}: suppressed"></span><span class="small">suppressed</span>`;
+      } else {
+        const pct = (value) => `${(value / area.n) * 100}%`;
+        row.innerHTML = `<span>${area.name}</span><span class="bar" role="img" aria-label="${area.name}: Steady ${area.steady}, Stretched ${area.stretched}, Under strain ${area.under}, Needs help now ${area.red}"><span class="steady" style="width:${pct(area.steady)}"></span><span class="stretched" style="width:${pct(area.stretched)}"></span><span class="under" style="width:${pct(area.under)}"></span><span class="red" style="width:${pct(area.red)}"></span></span><span class="small">${area.n} carers</span>`;
+      }
+      bars.append(row);
+    }
+  </script>
+</body>
+</html>

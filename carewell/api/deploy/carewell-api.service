@@ -1,0 +1,17 @@
+[Unit]
+Description=Carewell API (synthetic hackathon demo)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/projects/wellness-hackathon/carewell/api
+EnvironmentFile=-%h/projects/wellness-hackathon/carewell/api/.env
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

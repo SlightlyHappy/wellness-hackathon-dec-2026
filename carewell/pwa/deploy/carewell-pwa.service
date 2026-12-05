@@ -1,0 +1,17 @@
+[Unit]
+Description=Carewell PWA static demo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/projects/wellness-hackathon
+Environment=CAREWELL_PORT=3102
+ExecStart=/usr/bin/node carewell/openai/server.mjs
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f1">
+  <meta name="description" content="Carewell turns a sentence about your caring day into a private care record, spots the weeks that are stacking up, and shows the support you may be owed.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Carewell">
+  <title>Carewell — a calmer record of caring</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 20.5S4 15.2 4 8.9A4.1 4.1 0 0 1 12 6a4.1 4.1 0 0 1 8 2.9c0 6.3-8 11.6-8 11.6Z" fill="currentColor" stroke="none"/><path d="M7.5 12.5h2.2l1.1-2.4 1.8 4.8 1.2-2.4h2.7" fill="none" stroke="#f4f5f1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3l8.5 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 3v-4.3A7.5 7.5 0 0 1 12.5 4 7.5 7.5 0 0 1 20 11.5Z"/><path d="M8.5 10h7M8.5 13h4.5"/></symbol>
+    <symbol id="i-support" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m5.5 5.5 3.7 3.7M14.8 14.8l3.7 3.7M18.5 5.5l-3.7 3.7M9.2 14.8l-3.7 3.7"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/><path d="M4.5 17v3h15v-3"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.4 3 7.7 7 9.5 4-1.8 7-5.1 7-9.5V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4Z"/><path d="M12 9v5M12 17.5v.1"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M8 12h10"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5h3M11 18.5h2"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S4 15.2 4 8.9A4.1 4.1 0 0 1 12 6a4.1 4.1 0 0 1 8 2.9c0 6.3-8 11.6-8 11.6Z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></symbol>
+    <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.6"/><path d="m11 21 1.4-5.5-2.2-3 1.3-4 3 2 2.5 1M9 21l1.2-4.5M8 9.5 6.5 15"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l2.6-2.6a4.5 4.5 0 0 0-6.4-6.4L11.4 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0L5 12.6a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="4" y="8" width="16" height="9" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main-content">Skip to content</a>
+
+  <!-- Marketing site, signed out -->
+  <div id="site" class="site">
+    <header class="site-head">
+      <a class="brand" href="./" aria-label="Carewell home"><svg class="icon brand-icon" aria-hidden="true"><use href="#i-logo"/></svg><span>Carewell</span></a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="#how">How it works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#support">Support</a>
+      </nav>
+      <div class="site-actions">
+        <button class="btn btn-ghost" id="site-account" type="button">Sign in</button>
+        <button class="btn btn-primary" id="site-demo" type="button">Try the demo</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="hero-copy">
+          <p class="eyebrow">For unpaid carers in England and Wales</p>
+          <h1 id="hero-heading">Caring is a <span class="nowrap">full-time</span> job. <em>Carewell makes it visible.</em></h1>
+          <p class="lede">Say how today went in a sentence. Carewell turns it into a care record, shows you the weeks that are stacking up, and points to the support you may be owed. No dashboards to keep on top of. No diagnosis.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" id="hero-demo" type="button">Try the demo<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button class="btn btn-secondary btn-lg" id="hero-create" type="button">Create your account</button>
+          </div>
+          <p class="fine" id="returning" hidden>Welcome back, <strong id="returning-name"></strong>. <button class="text-link inline" id="returning-continue" type="button">Continue to your week<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></p>
+          <p class="fine hero-fine"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Synthetic demo data. Nothing here is a medical record.</p>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <figure class="hero-media">
+            <img src="./images/family-reading.jpg" alt="" width="1600" height="1200">
+            <figcaption class="float-card" data-tier="yellow2">
+              <span class="tier-badge" data-tier="yellow2"><svg class="icon"><use href="#i-alert"/></svg> Under strain</span>
+              <strong>Three things stacked up this week</strong>
+              <p>Sleep is 4h 20m below your usual. Care interrupted work twice.</p>
+              <div class="float-row"><span>Sleep debt</span><b>4h 20m</b></div>
+              <div class="float-row"><span>Resting heart rate</span><b>+6 bpm</b></div>
+              <div class="float-row"><span>You may be able to get</span><b>Carer's assessment</b></div>
+            </figcaption>
+          </figure>
+          <div class="hero-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
+            <span>Built from a 30-second voice note. No forms first.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="stat-band" aria-label="The scale of unpaid care">
+        <div><strong>5.0m</strong><span>unpaid carers in England and Wales</span></div>
+        <div><strong>72%</strong><span>live with a long-term condition, against 61% of non-carers</span></div>
+        <div><strong>2.8m</strong><span>people juggle paid work with caring</span></div>
+        <div><strong>22.1m</strong><span>working days lost to work-related stress in a year</span></div>
+        <p class="stat-source">Sources: Carers UK, Census 2021, HSE 2024/25. Shown to explain the problem, not to measure your care.</p>
+      </section>
+
+      <section id="how" class="section" aria-labelledby="how-heading">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-heading">Three minutes, once a day.</h2>
+        <p class="lede narrow">Most carer tools ask you to maintain a second job. Carewell asks one question, then does the admin around it.</p>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num">01</span>
+            <svg class="icon step-icon" aria-hidden="true"><use href="#i-chat"/></svg>
+            <h3>Talk it through</h3>
+            <p>One sentence, or dictate it. Carewell asks one useful follow-up and drafts the record for you. It never gives medical advice.</p>
+          </li>
+          <li class="step">
+            <span class="step-num">02</span>
+            <svg class="icon step-icon" aria-hidden="true"><use href="#i-pulse"/></svg>
+            <h3>See the week</h3>
+            <p>A strain reading with plain reasons. Sleep, heart rate and activity can come from a wearable — only if you connect one.</p>
+          </li>
+          <li class="step">
+            <span class="step-num">03</span>
+            <svg class="icon step-icon" aria-hidden="true"><use href="#i-support"/></svg>
+            <h3>Act on it</h3>
+            <p>Carer's assessment, Carer's Allowance, Carer's Leave. Each suggestion says why it applies, with the official link.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section editorial" aria-labelledby="evidence-heading">
+        <figure class="editorial-media">
+          <img src="./images/home-visit.jpg" alt="A nurse checking the blood pressure of an older woman at her kitchen table." width="1600" height="900">
+        </figure>
+        <div class="editorial-copy">
+          <p class="eyebrow">Evidence, not admin</p>
+          <h2 id="evidence-heading">The record you already wrote becomes the case you can make.</h2>
+          <p class="lede">Choose a council assessment, NHS Continuing Healthcare, a personal health budget or Carer's Allowance. Carewell lays out the entries that speak to that route, next to the official guidance, so you can check it before you share it.</p>
+          <ul class="inline-list">
+            <li>Built on your device</li>
+            <li>Printed, never emailed</li>
+            <li>Not a statutory report</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="features-heading">
+        <p class="eyebrow">What you get</p>
+        <h2 id="features-heading">Built for the weeks that don't let up.</h2>
+        <div class="feature-grid">
+          <article class="feature">
+            <svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>
+            <h3>A care record that writes itself</h3>
+            <p>Structured from your own words: what happened, how it affected you, the date of care. You edit before anything is saved.</p>
+          </article>
+          <article class="feature">
+            <svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg>
+            <h3>A strain check with reasons</h3>
+            <p>Four plain tiers, from steady to needs help now. The reasoning is shown, and safety flags always take priority. It is a prompt, not a diagnosis.</p>
+          </article>
+          <article class="feature">
+            <svg class="icon" aria-hidden="true"><use href="#i-support"/></svg>
+            <h3>Support you may be owed</h3>
+            <p>Statutory rights for carers, with the eligibility reason and the official gov.uk page. No referral funnel.</p>
+          </article>
+          <article class="feature">
+            <svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>
+            <h3>A report you control</h3>
+            <p>An optional, carer-written evidence report for a council assessment, the NHS or DWP. Built on your device, printable, and explicitly not a statutory report.</p>
+          </article>
+          <article class="feature">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            <h3>Consent, not surveillance</h3>
+            <p>Your record stays yours. Area insight is aggregate only, with a minimum group size. Employers never see individuals.</p>
+          </article>
+          <article class="feature">
+            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+            <h3>Works on the ward wifi</h3>
+            <p>Install it to your home screen. It keeps working offline. Your diary never leaves the device.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="photo-band" aria-labelledby="photo-band-heading">
+        <img src="./images/family-visit.jpg" alt="A father holding his daughter while a clinician listens with a stethoscope." width="1600" height="900">
+        <div class="photo-band-copy">
+          <p class="eyebrow">For the whole family</p>
+          <h2 id="photo-band-heading">Care is love with a paperwork problem.</h2>
+          <p>Carewell does the paperwork, so the caring has more room.</p>
+        </div>
+      </section>
+
+      <section id="privacy" class="section privacy" aria-labelledby="privacy-heading">
+        <div class="privacy-copy">
+          <p class="eyebrow">Privacy as architecture</p>
+          <h2 id="privacy-heading">Private by default. Aggregate by design.</h2>
+          <p class="lede">The useful signal is that carers are struggling, not who they are. Carewell is built so the second thing cannot leak out of the first.</p>
+          <ul class="checklist">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Your record lives on your device.</strong> Care logs are never uploaded. Export or delete them in one tap.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Aggregates need at least ten people</strong> in a cell. Smaller cells are suppressed, not fuzzed and shown.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>No individual data to employers.</strong> Only policy levers and estimates at team level.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>No medical advice.</strong> Carewell records, signposts and prompts. Clinicians make clinical decisions.</span></li>
+          </ul>
+        </div>
+        <aside class="privacy-card" aria-label="What a council view shows">
+          <div class="privacy-card-head"><span>Council view</span><span class="pill pill-soft">Synthetic</span></div>
+          <p class="privacy-card-title">Carers under strain, by area</p>
+          <div class="area-row"><span>Area A</span><span class="area-bar"><i style="width:72%"></i></span><strong>72%</strong></div>
+          <div class="area-row"><span>Area B</span><span class="area-bar"><i style="width:54%"></i></span><strong>54%</strong></div>
+          <div class="area-row suppressed"><span>Area C</span><span class="area-bar"><i style="width:9%"></i></span><strong>Suppressed</strong></div>
+          <p class="fine">Cells under k=10 are shown as suppressed. No names, postcodes or individual records appear here.</p>
+        </aside>
+      </section>
+
+      <section id="support" class="section" aria-labelledby="support-heading">
+        <p class="eyebrow">Know what you're owed</p>
+        <h2 id="support-heading">Three things most carers are never told.</h2>
+        <div class="support-grid">
+          <a class="support-card" href="https://www.gov.uk/carers-assessment" target="_blank" rel="noreferrer">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            <h3>Carer's assessment</h3>
+            <p>Your council must assess what would help you, because you provide regular care. It is free and it is your right.</p>
+            <span class="text-link">gov.uk <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </a>
+          <a class="support-card" href="https://www.gov.uk/carers-allowance" target="_blank" rel="noreferrer">
+            <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>
+            <h3>Carer's Allowance</h3>
+            <p>If you care for someone at least 35 hours a week and earn under the limit, you may qualify.</p>
+            <span class="text-link">gov.uk <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </a>
+          <a class="support-card" href="https://www.gov.uk/carers-leave" target="_blank" rel="noreferrer">
+            <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+            <h3>Carer's Leave</h3>
+            <p>One week of unpaid leave per year, from day one of employment. You do not have to explain why.</p>
+            <span class="text-link">gov.uk <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="section install" aria-labelledby="install-heading">
+        <div>
+          <p class="eyebrow">Take it with you</p>
+          <h2 id="install-heading">Install Carewell in ten seconds.</h2>
+          <p class="lede narrow">It runs full screen from your home screen and keeps working when the signal does not.</p>
+        </div>
+        <div class="install-actions">
+          <button class="btn btn-primary btn-lg install-button" id="install-site" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Install app</button>
+          <p class="fine install-hint" id="install-site-hint">On iPhone: Safari → Share → Add to Home Screen.<br>On Android: Chrome → menu → Install app.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="site-foot-top">
+        <a class="brand" href="./" aria-label="Carewell home"><svg class="icon brand-icon" aria-hidden="true"><use href="#i-logo"/></svg><span>Carewell</span></a>
+        <nav aria-label="Footer">
+          <a href="#how">How it works</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#support">Support</a>
+          <a href="/report.html">Care report</a>
+          <a href="/council.html">Council view</a>
+        </nav>
+      </div>
+      <p class="fine">Carewell is a wellbeing and signposting tool. It does not diagnose, treat, or replace professional advice. If anyone is in immediate danger, call 999. For urgent health advice, call 111. This public demo uses synthetic data.</p>
+      <p class="fine">Built at the Encode Club Wellness Hackathon, December 2026. <button class="text-link inline" id="foot-signin" type="button">Sign in</button></p>
+    </footer>
+  </div>
+
+  <!-- The app -->
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <a class="brand" href="#/home"><svg class="icon brand-icon" aria-hidden="true"><use href="#i-logo"/></svg><span>Carewell</span></a>
+      <div class="topbar-actions">
+        <span id="server-status" class="status" data-state="connecting">Connecting…</span>
+        <button class="icon-btn install-button" id="install-top" aria-label="Install Carewell" hidden><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></button>
+        <button class="avatar" id="profile-top" aria-label="Open profile">C</button>
+      </div>
+    </header>
+
+    <nav class="rail" aria-label="Main">
+      <a class="rail-link" data-nav="home" href="#/home"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>This week</span></a>
+      <a class="rail-link" data-nav="checkin" href="#/checkin"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span>Check-in</span></a>
+      <a class="rail-link" data-nav="support" href="#/support"><svg class="icon" aria-hidden="true"><use href="#i-support"/></svg><span>Support</span></a>
+      <a class="rail-link" data-nav="profile" href="#/profile"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span>Profile</span></a>
+      <div class="rail-note">
+        <span class="pill">Synthetic demo</span>
+        <p class="fine">No real personal data. Not a diagnosis.</p>
+      </div>
+    </nav>
+
+    <main id="main" class="main">
+      <section class="screen" data-screen="home" aria-labelledby="home-heading">
+        <header class="screen-head">
+          <p class="eyebrow" id="greeting">Good afternoon</p>
+          <h1 id="home-heading">Your week, in one place.</h1>
+          <p class="lede" id="home-lede">A calm record of what is happening, and what might help.</p>
+        </header>
+
+        <section class="tier-card" id="tier-card" data-tier="none" aria-live="polite">
+          <div class="tier-card-top">
+            <span class="eyebrow">This week</span>
+            <span class="tier-badge" id="tier-badge" data-tier="none"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span id="tier-label">No check-in yet</span></span>
+          </div>
+          <p class="tier-copy" id="tier-reasons">Save a check-in to see how your week is going.</p>
+          <div class="tier-actions">
+            <button class="btn btn-secondary" id="start-checkin" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Start a check-in</button>
+            <span class="fine">A prompt, not a diagnosis.</span>
+          </div>
+        </section>
+
+        <div class="home-grid">
+          <section class="card" id="signals" hidden aria-labelledby="signals-heading">
+            <div class="card-head"><h2 id="signals-heading">What your body is saying</h2><span class="pill pill-soft" id="signal-badge">Demo device</span></div>
+            <dl id="signal-list"></dl>
+            <p class="fine" id="signal-sources"></p>
+          </section>
+
+          <section class="card quick-card" aria-labelledby="quick-heading">
+            <h2 id="quick-heading">Quick actions</h2>
+            <a class="quick-link" href="#/checkin"><span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span><span><strong>New check-in</strong><small>Talk it through in a sentence</small></span><svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+            <a class="quick-link" href="/report.html"><span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span><span><strong>Care evidence report</strong><small>For a council, NHS or DWP conversation</small></span><svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+            <a class="quick-link" href="#/support"><span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-support"/></svg></span><span><strong>Find support</strong><small>Assessments, money, leave</small></span><svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+          </section>
+        </div>
+
+        <section class="card" aria-labelledby="history-heading">
+          <div class="card-head"><h2 id="history-heading">Recent check-ins</h2><a class="text-link" href="#/checkin">Add <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+          <div id="logs"></div>
+        </section>
+      </section>
+
+      <section class="screen" data-screen="checkin" aria-labelledby="checkin-heading" hidden>
+        <header class="screen-head">
+          <p class="eyebrow">A few minutes for you</p>
+          <h1 id="checkin-heading">How has today been?</h1>
+          <p class="lede">Talk it through. Carewell turns it into a care log you edit before saving.</p>
+        </header>
+
+        <section class="card" aria-label="Conversation">
+          <p class="fine" id="conversation-mode">Local demo · Use fictional care notes.</p>
+          <ol id="messages" aria-live="polite" aria-relevant="additions"></ol>
+          <form id="conversation">
+            <label for="note">Your message</label>
+            <textarea id="note" rows="3" maxlength="1500" required aria-describedby="dictation" placeholder="Mum refused her tablets again, and I have not slept since Tuesday…"></textarea>
+            <div class="chips" role="group" aria-label="Try a sample note">
+              <span class="fine">Try a sample:</span>
+              <button type="button" class="chip" data-sample="Mum fell overnight and I barely slept. I had to leave work early and I don't know if the council can help.">A rough night</button>
+              <button type="button" class="chip" data-sample="Dad refused his tablets again. I haven't had a break all week and I'm worried about money.">A hard week</button>
+              <button type="button" class="chip" data-sample="A quiet day. Mum had a good morning and we went for a short walk.">An ordinary day</button>
+            </div>
+            <p id="dictation" class="fine">Type, or use the microphone on your phone keyboard to dictate.</p>
+            <button type="submit">Send</button>
+          </form>
+        </section>
+
+        <section class="card" id="draft" hidden aria-labelledby="draft-heading">
+          <h2 id="draft-heading">Review your care log</h2>
+          <form id="log-form">
+            <label class="field" for="care">What happened<textarea id="care" name="care" rows="3" required maxlength="1500"></textarea></label>
+            <label class="field" for="context">How it affected you or anything to remember<textarea id="context" name="context" rows="3" maxlength="4500"></textarea></label>
+            <label class="field" for="occurred-on">Date of care <span class="fine">(optional)</span><input id="occurred-on" name="occurredOn" type="date"></label>
+            <p id="signal-suggestions" class="fine" hidden></p>
+            <fieldset id="factors"><legend>Which of these apply?</legend></fieldset>
+            <fieldset id="safety-flags" class="safety">
+              <legend>Do you have a safety concern?</legend>
+              <p class="fine">Select anything that may apply, even if you are unsure.</p>
+              <p id="safety-message" role="alert" hidden>If anyone is in immediate danger, contact local emergency services.</p>
+              <label id="safety-review" hidden><input type="checkbox"> I have reviewed the suggested safety concerns and none applies.</label>
+            </fieldset>
+            <div class="actions"><button type="submit">Save log</button><button type="button" class="btn btn-ghost" id="discard">Discard draft</button></div>
+          </form>
+        </section>
+        <p id="status" class="status-line" role="status"></p>
+      </section>
+
+      <section class="screen" data-screen="support" aria-labelledby="support-heading-app" hidden>
+        <header class="screen-head">
+          <p class="eyebrow">Information, not advice</p>
+          <h1 id="support-heading-app">Support you may be able to get</h1>
+          <p class="lede">The council or DWP makes the decision. These are starting points, with the reasons they may apply to you.</p>
+        </header>
+
+        <section class="card support-card" aria-label="Support options">
+          <a class="support-link" href="https://www.gov.uk/carers-assessment" target="_blank" rel="noreferrer"><span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><span><strong>Carer's assessment</strong><small>Because you provide regular care, your council can assess what would help you.</small></span><svg class="icon chev" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="support-link" href="https://www.gov.uk/carers-allowance" target="_blank" rel="noreferrer"><span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></span><span><strong>Carer's Allowance</strong><small>If you care for someone at least 35 hours a week and earn under the limit, you may qualify.</small></span><svg class="icon chev" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="support-link" href="https://www.gov.uk/carers-leave" target="_blank" rel="noreferrer"><span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span><span><strong>Carer's Leave</strong><small>One week of unpaid leave per year from day one of employment.</small></span><svg class="icon chev" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="support-link" href="https://www.carersuk.org/" target="_blank" rel="noreferrer"><span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-support"/></svg></span><span><strong>Carers UK</strong><small>Information and a helpline if you want to talk to someone.</small></span><svg class="icon chev" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </section>
+
+        <section class="card" aria-labelledby="tools-heading">
+          <h2 id="tools-heading">Useful actions</h2>
+          <a class="quick-link" href="/report.html"><span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span><span><strong>Prepare a care evidence report</strong><small>Choose a route, select entries, print</small></span><svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+          <a class="quick-link" href="/council.html"><span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></span><span><strong>Council view</strong><small>Synthetic area insight with suppression</small></span><svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+        </section>
+
+        <p class="fine">No diagnosis. No medical advice. If you are in danger, call 999. For urgent health advice, call 111.</p>
+      </section>
+
+      <section class="screen" data-screen="profile" aria-labelledby="profile-heading" hidden>
+        <header class="screen-head">
+          <p class="eyebrow">Your space</p>
+          <h1 id="profile-heading">Profile</h1>
+          <p class="lede">Your account, your controls, and what leaves this device.</p>
+        </header>
+
+        <section class="card" aria-labelledby="profile-name">
+          <div class="profile-head"><span class="avatar avatar-lg" id="profile-initial">C</span><div class="profile-id"><h2 id="profile-name">Demo carer</h2><p class="fine" id="profile-email">demo@carewell.local</p></div><span class="pill pill-soft" id="profile-mode">Demo</span></div>
+          <p class="fine" id="account-note">This is a local demo account. It is not production authentication.</p>
+          <div class="actions">
+            <button class="btn btn-ghost" id="sign-out" type="button"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg> Sign out</button>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="devices-heading">
+          <div class="card-head"><h2 id="devices-heading">Connected signals</h2><span class="pill pill-soft" id="devices-count">—</span></div>
+          <p class="fine">Sleep, heart rate and activity make the weekly picture richer. Connect a demo device here; real connections need partner credentials.</p>
+          <div id="devices" class="devices"></div>
+          <p class="fine" id="devices-status" role="status"></p>
+        </section>
+
+        <section class="card" aria-labelledby="install-heading">
+          <h2 id="install-heading">Install Carewell</h2>
+          <p class="fine">Add it to your home screen for a full-screen, offline-friendly app.</p>
+          <button class="btn btn-secondary install-button" id="install-profile" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Install app</button>
+          <p class="fine" id="install-hint" hidden>On iPhone: open in Safari, tap Share, then Add to Home Screen. On Android: open in Chrome, tap the menu, then Install app.</p>
+        </section>
+
+        <section class="card" aria-labelledby="consent-heading">
+          <h2 id="consent-heading">What you share</h2>
+          <label class="toggle-row"><span><strong>Share logs with my GP</strong><small>Only when you choose to share a summary</small></span><input type="checkbox" data-consent="gp"></label>
+          <label class="toggle-row"><span><strong>Contribute to area statistics</strong><small>Aggregated, never individual, minimum ten people</small></span><input type="checkbox" data-consent="area"></label>
+          <label class="toggle-row"><span><strong>Employer aggregate view</strong><small>Never individual data</small></span><input type="checkbox" data-consent="employer"></label>
+          <p class="fine">Demo preferences only. A production consent record would be versioned and auditable.</p>
+        </section>
+
+        <section class="card" aria-labelledby="data-heading">
+          <h2 id="data-heading">Your data</h2>
+          <a class="quick-link" href="/report.html"><span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span><span><strong>Care evidence report</strong><small>Print or save as PDF</small></span><svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+          <button class="quick-link danger" id="clear-data" type="button"><span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span><span><strong>Delete my data</strong><small>Remove the care logs in this browser</small></span><svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        </section>
+
+        <p class="fine">Carewell is a wellbeing and signposting tool. It does not diagnose, treat, or replace professional advice. Synthetic data only in this demo.</p>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main">
+      <a class="nav-link" data-nav="home" href="#/home"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>This week</span></a>
+      <a class="nav-link" data-nav="checkin" href="#/checkin"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span>Check-in</span></a>
+      <a class="nav-link" data-nav="support" href="#/support"><svg class="icon" aria-hidden="true"><use href="#i-support"/></svg><span>Support</span></a>
+      <a class="nav-link" data-nav="profile" href="#/profile"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span>Profile</span></a>
+    </nav>
+  </div>
+
+  <!-- Auth -->
+  <dialog id="auth" class="auth" aria-labelledby="auth-title">
+    <div class="auth-inner">
+      <button class="icon-btn auth-close" id="auth-close" type="button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <p class="eyebrow">Start where you are</p>
+      <h2 id="auth-title">A calmer record of caring.</h2>
+      <p class="lede">Try the synthetic demo, or keep your own records under an email so they come back on this device.</p>
+
+      <div class="auth-existing" id="auth-existing" hidden>
+        <button class="btn btn-primary btn-block" id="auth-continue" type="button">Continue as <span id="auth-existing-name">Sam</span></button>
+        <button class="btn btn-ghost btn-block" id="auth-switch" type="button">Use a different account</button>
+      </div>
+
+      <div class="auth-choice" id="auth-choice">
+        <button class="choice" id="auth-demo" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
+          <span><strong>Try the demo</strong><small>No email. Ten seconds. Synthetic care data.</small></span>
+          <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+
+        <button class="choice" id="auth-show-create" type="button" aria-expanded="false" aria-controls="auth-create">
+          <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+          <span><strong>Create an account</strong><small>Passwordless. Your records stay tied to this browser.</small></span>
+          <svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+      </div>
+
+      <form id="auth-create" class="auth-create" hidden>
+        <label class="field">Your name<input id="auth-name" name="name" autocomplete="name" required maxlength="80" placeholder="Sam"></label>
+        <label class="field">Email<input id="auth-email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="sam@example.com"></label>
+        <label class="check-line"><input type="checkbox" id="auth-consent" required> <span>I understand Carewell is a wellbeing tool, not medical advice, and this demo uses synthetic data.</span></label>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Create my account</button>
+          <button class="btn btn-ghost" type="button" id="auth-cancel-create">Back</button>
+        </div>
+        <p class="fine" id="auth-status" role="status"></p>
+      </form>
+
+      <p class="fine auth-fine"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> No password. In this prototype the account is an email hash plus a session token; production would send a magic link. Your care logs stay on this device.</p>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

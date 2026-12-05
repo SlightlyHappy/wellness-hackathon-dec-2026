@@ -3,7 +3,7 @@
 **Event:** Wellness Hackathon: Build AI That Makes People Feel Better (Encode Club)
 **Date:** Saturday 5 December 2026, 10:00 to 19:00 GMT
 **Venue:** Encode Hub, 41 Pitfield Street, London N1 6DA
-**Status:** Planning. No code yet. Documentation last updated 2026-11-10.
+**Status:** R0 build in progress (5 Dec). Backend live at https://carewell-api.bearsystems.co.uk; public frontend on Vercel at https://carewell-pwa.vercel.app, wired to the API. See the [build log](docs/01-hackathon/04-build-log-2026-12-05.md). Documentation last updated 2026-12-05.
 
 This folder is the single source of truth for the hackathon: what the event is, what we are building, how it works, why it is credible scientifically, how it makes money, and how we keep it lawful and safe.
 
@@ -26,7 +26,7 @@ Two product directions were chosen for deep development:
 - [Leeds MSc brainstorm](docs/02-ideas/leeds-msc-brainstorm.md) (more ideas, data sources)
 - Propel HealthTech is an accelerator to apply to, not a customer. See the Notion hub (private) for the research and plan.
 
-**Project folders (planning only, no code):** [carewell/](carewell/README.md), [burnout-radar/](burnout-radar/README.md), [shared-core/](shared-core/README.md). Each has architecture, a development plan and a design language. Both products are to be pitched to Propel HealthTech; see [Propel plan](docs/07-business/propel-healthtech-application-plan.md).
+**Project folders (code started 5 Dec):** [carewell/](carewell/README.md) with the API in [carewell/api](carewell/api/), [burnout-radar/](burnout-radar/README.md), [shared-core/](shared-core/README.md). Each has architecture, a development plan and a design language. Both products are to be pitched to Propel HealthTech; see [Propel plan](docs/07-business/propel-healthtech-application-plan.md).
 
 ## 2. How to read this folder
 
