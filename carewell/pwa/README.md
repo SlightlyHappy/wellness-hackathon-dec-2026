@@ -1,10 +1,18 @@
 # Carewell PWA
 
-**Live demo:** https://carewell.bearsystems.co.uk
+**Live demo (Vercel):** https://carewell-pwa.vercel.app
+
+Fallback (home server): https://carewell.bearsystems.co.uk
 
 The prototype uses a built-in conversational responder. Enter a fictional care note, answer the follow-up, review the draft, and save it. Start a second check-in on the same device and mention the same person or topic to exercise local history.
 
 The carer confirms factors and safety flags on the draft. The rules in `tier.mjs` use distinct factors from Monday-based weeks and apply R1–R6 in order. Safety flags apply to the check-in that recorded them. The saved tier is a snapshot. The prototype relies on the carer to flag safety concerns and never infers that silence means safety.
+
+## Council view
+
+Open `/council.html` (linked at the bottom of the carer app) for the synthetic council dashboard:
+area tier shares, k=10 cell suppression and a drill-down refusal. It is static demo data; the
+production view reads only the aggregate gate.
 
 ## Server connection
 

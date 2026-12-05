@@ -1,5 +1,5 @@
-const cacheName = 'carewell-app-v6';
-const shell = ['./', './style.css', './app.mjs', './api.mjs', './conversation.mjs', './storage.mjs', './tier.mjs', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const cacheName = 'carewell-app-v7';
+const shell = ['./', './style.css', './app.mjs', './api.mjs', './conversation.mjs', './storage.mjs', './tier.mjs', './council.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(shell)));
