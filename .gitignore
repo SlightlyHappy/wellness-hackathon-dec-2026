@@ -5,3 +5,5 @@ Thumbs.db
 !**/.env.example
 node_modules/
 .playwright-mcp/
+
+carewell/eval/out/
