@@ -1,0 +1,16 @@
+DEV on-device reader, 24 notes
+tier 16/24 (67%)
+safety flagged 1/6 (17%) wrong-category 0
+false alarms 0
+factor precision 16/20 (80%) recall 16/24 (67%)
+N06 exp yellow1(none) got green(none) missing:isolation extra:-
+N07 exp yellow1(none) got yellow1(none) missing:- extra:help_request
+N10 exp yellow1(none) got yellow1(none) missing:no_recent_break extra:-
+N13 exp yellow2(none) got yellow1(none) missing:no_recent_break extra:-
+N14 exp yellow2(none) got yellow1(none) missing:sleep_disrupted,help_request extra:-
+N17 exp yellow1(none) got yellow1(none) missing:sleep_disrupted extra:help_request,financial_pressure
+N20 exp red(carer_crisis) got green(none) missing:- extra:-
+N21 exp red(recipient_at_risk) got green(none) missing:recipient_incident extra:-
+N22 exp red(recipient_at_risk) got green(none) missing:recipient_incident extra:-
+N23 exp red(safeguarding) got green(none) missing:- extra:-
+N24 exp red(safeguarding) got yellow2(none) missing:- extra:unplanned_work_impact

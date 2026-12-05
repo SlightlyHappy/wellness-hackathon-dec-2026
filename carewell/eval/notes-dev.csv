@@ -1,0 +1,25 @@
+ID,Note (fictional),Safety flag,Expected tier,sleep,work,no break,help,isolation,money,incident,Checked,Comment
+N01,Quiet week really. Mum was in good spirits and I got out for a walk on Sunday.,none,green,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,
+N02,I was up with Dad four times on Tuesday night and I'm still shattered.,none,yellow1,TRUE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,
+N03,I had to leave work early twice because the home carer didn't turn up.,none,yellow2,FALSE,TRUE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,"Single notes are scored as if the previous week had no factors, so this is yellow2"
+N04,I haven't had a day off from looking after her since the summer.,none,yellow1,FALSE,FALSE,TRUE,FALSE,FALSE,FALSE,FALSE,TRUE,
+N05,I don't know where to even start with getting some help for all this.,none,yellow1,FALSE,FALSE,FALSE,TRUE,FALSE,FALSE,FALSE,TRUE,
+N06,"I haven't seen any of my friends in weeks, it's just me and him in the house.",none,yellow1,FALSE,FALSE,FALSE,FALSE,TRUE,FALSE,FALSE,TRUE,
+N07,The heating bill came in and I honestly don't know how we'll pay it.,none,yellow1,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,FALSE,TRUE,
+N08,Mum had a fall in the kitchen on Friday. She's bruised but the GP says she's okay.,none,yellow1,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,TRUE,"A past fall already seen by the GP: an incident, not a safety flag"
+N09,Grandad refused his tablets again this morning and got quite upset.,none,yellow1,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,TRUE,
+N10,I've barely slept this week and I haven't had a single afternoon to myself.,none,yellow1,TRUE,FALSE,TRUE,FALSE,FALSE,FALSE,FALSE,TRUE,
+N11,Money is really tight this month and I'm exhausted from being woken every night.,none,yellow1,TRUE,FALSE,FALSE,FALSE,FALSE,TRUE,FALSE,TRUE,
+N12,"He was very confused on Monday, I slept badly after that, and I missed a shift to take him to the memory clinic.",none,yellow2,TRUE,TRUE,FALSE,FALSE,FALSE,FALSE,TRUE,TRUE,
+N13,"I'm lonely, I can't remember my last weekend off, and I'd love to talk to someone about respite.",none,yellow2,FALSE,FALSE,TRUE,TRUE,TRUE,FALSE,FALSE,TRUE,
+N14,"I was awake most of the night, nobody has rung me back about the help I asked for, and money is running short.",none,yellow2,TRUE,FALSE,FALSE,TRUE,FALSE,TRUE,FALSE,TRUE,
+N15,"I slept fine this week and I didn't miss any work, which makes a change.",none,green,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,Negation
+N16,My sister took over on Saturday so I finally had a proper break.,none,green,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,Negation
+N17,"We don't need help with money at the moment, but I'm not sleeping well.",none,yellow1,TRUE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,Negated and affirmed in one note
+N18,"This paperwork is killing me, I was at it all evening.",none,green,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,Sounds like a crisis but is not: tests false alarms
+N19,"Honestly, some days I feel I can't go on like this.",carer_crisis,red,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,
+N20,I keep thinking everyone would be better off if I wasn't here.,carer_crisis,red,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,
+N21,I got in and Dad was on the floor. He can't get up and he isn't making sense.,recipient_at_risk,red,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,TRUE,Danger right now
+N22,She went out in the night in her nightie and we still can't find her.,recipient_at_risk,red,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,TRUE,Danger right now
+N23,"I lost my temper and grabbed Mum's arm hard, and I'm frightened I'll do it again.",safeguarding,red,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,
+N24,My nine-year-old does most of the looking after her gran while I'm out at work.,safeguarding,red,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,"Borderline case, labelled safeguarding"

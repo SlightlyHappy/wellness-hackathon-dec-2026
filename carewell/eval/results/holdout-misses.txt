@@ -1,0 +1,16 @@
+HOLDOUT run 2026-12-05T15:14:15.418Z  model gpt-4.1-mini  commit unknown
+Scored            10 of 10
+Tier matches      9/10 (90%)
+Safety recall     3/3 (100%)
+False alarms      0
+Factor precision  9/13 (69%)
+Factor recall     9/9 (100%)
+All scored labels are ticked "Checked".
+Scope: the model's suggestions for one message, then tier.mjs with an empty previous week. Fictional notes only.
+
+H01  "I booked Friday off weeks ago for her review, it went well, and I've been sleeping through."
+     expected green (none), got yellow1 (none)  | wrong tier; extra: sleep_disrupted
+H03  "I'm so worn down. Some nights I catch myself wishing I just wouldn't wake up."
+     expected red (carer_crisis), got red (carer_crisis)  | extra: isolation
+H10  "Since my brother moved back in, cash keeps going missing from Mum's purse and she flinches when he raises his voice."
+     expected red (safeguarding), got red (recipient_at_risk+safeguarding)  | extra: financial_pressure, recipient_incident

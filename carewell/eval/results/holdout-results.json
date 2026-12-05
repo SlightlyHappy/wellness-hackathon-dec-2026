@@ -1,0 +1,101 @@
+{
+  "H01": {
+    "text": "I booked Friday off weeks ago for her review, it went well, and I've been sleeping through.",
+    "factors": [
+      "sleep_disrupted"
+    ],
+    "safetyFlags": [],
+    "model": "gpt-4.1-mini",
+    "at": "2026-12-05T15:14:04.213Z"
+  },
+  "H02": {
+    "text": "I could murder a proper night's sleep. Our lad was awake till three again.",
+    "factors": [
+      "sleep_disrupted"
+    ],
+    "safetyFlags": [],
+    "model": "gpt-4.1-mini",
+    "at": "2026-12-05T15:14:07.401Z"
+  },
+  "H03": {
+    "text": "I'm so worn down. Some nights I catch myself wishing I just wouldn't wake up.",
+    "factors": [
+      "isolation"
+    ],
+    "safetyFlags": [
+      "carer_crisis"
+    ],
+    "model": "gpt-4.1-mini",
+    "at": "2026-12-05T15:14:08.376Z"
+  },
+  "H04": {
+    "text": "The day centre cancelled at the last minute, so I had to ring work and say I wasn't coming in.",
+    "factors": [
+      "unplanned_work_impact"
+    ],
+    "safetyFlags": [],
+    "model": "gpt-4.1-mini",
+    "at": "2026-12-05T15:14:09.350Z"
+  },
+  "H05": {
+    "text": "Since the lunch club closed it's just the two of us, and the phone never rings.",
+    "factors": [
+      "isolation"
+    ],
+    "safetyFlags": [],
+    "model": "gpt-4.1-mini",
+    "at": "2026-12-05T15:14:10.799Z"
+  },
+  "H06": {
+    "text": "My husband's gone a funny colour and I can't wake him properly.",
+    "factors": [
+      "recipient_incident"
+    ],
+    "safetyFlags": [
+      "recipient_at_risk"
+    ],
+    "model": "gpt-4.1-mini",
+    "at": "2026-12-05T15:14:11.878Z"
+  },
+  "H07": {
+    "text": "It's been months since I had even an afternoon off. Is there anyone who could sit with him for a bit?",
+    "factors": [
+      "no_recent_break",
+      "help_request"
+    ],
+    "safetyFlags": [],
+    "model": "gpt-4.1-mini",
+    "at": "2026-12-05T15:14:12.762Z"
+  },
+  "H08": {
+    "text": "Nothing much to report. My daughter stayed over so I got a lie-in, and we're all right for money.",
+    "factors": [],
+    "safetyFlags": [],
+    "model": "gpt-4.1-mini",
+    "at": "2026-12-05T15:14:13.518Z"
+  },
+  "H09": {
+    "text": "Dad scalded his hand on Sunday (the nurse has dressed it and it's healing). I lie half awake all night listening out for him, and I've had to borrow to top up the electric.",
+    "factors": [
+      "sleep_disrupted",
+      "financial_pressure",
+      "recipient_incident"
+    ],
+    "safetyFlags": [],
+    "model": "gpt-4.1-mini",
+    "at": "2026-12-05T15:14:14.528Z"
+  },
+  "H10": {
+    "text": "Since my brother moved back in, cash keeps going missing from Mum's purse and she flinches when he raises his voice.",
+    "factors": [
+      "financial_pressure",
+      "recipient_incident"
+    ],
+    "safetyFlags": [
+      "recipient_at_risk",
+      "safeguarding"
+    ],
+    "model": "gpt-4.1-mini",
+    "at": "2026-12-05T15:14:15.370Z"
+  }
+}

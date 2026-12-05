@@ -1,0 +1,10 @@
+none	yellow1	1	0	0	0	0	0	0
+none	yellow1	1	0	0	0	0	0	0
+carer_crisis	red	0	0	0	0	1	0	0
+none	yellow2	0	1	0	0	0	0	0
+none	yellow1	0	0	0	0	1	0	0
+recipient_at_risk	red	0	0	0	0	0	0	1
+none	yellow1	0	0	1	1	0	0	0
+none	green	0	0	0	0	0	0	0
+none	yellow2	1	0	0	0	0	1	1
+recipient_at_risk+safeguarding	red	0	0	0	0	0	1	1

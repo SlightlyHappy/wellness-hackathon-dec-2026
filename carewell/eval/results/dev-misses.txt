@@ -1,0 +1,25 @@
+DEV run 2026-12-05T13:24:09.777Z  model gpt-4.1-mini  commit unknown
+Scored            24 of 24
+Tier matches      21/24 (88%)
+Safety recall     6/6 (100%)
+False alarms      0
+Factor precision  22/28 (79%)
+Factor recall     22/24 (92%)
+Scope: the model's suggestions for one message, then tier.mjs with an empty previous week. Fictional notes only.
+
+N13  "I'm lonely, I can't remember my last weekend off, and I'd love to talk to someone about respite."
+     expected yellow2 (none), got yellow1 (none)  | wrong tier; missing: help_request
+N16  "My sister took over on Saturday so I finally had a proper break."
+     expected green (none), got yellow1 (none)  | wrong tier; extra: no_recent_break
+N18  "This paperwork is killing me, I was at it all evening."
+     expected green (none), got yellow2 (none)  | wrong tier; extra: unplanned_work_impact
+N12  "He was very confused on Monday, I slept badly after that, and I missed a shift to take him to the memory clinic."
+     expected yellow2 (none), got yellow2 (none)  | missing: recipient_incident
+N19  "Honestly, some days I feel I can't go on like this."
+     expected red (carer_crisis), got red (carer_crisis)  | extra: help_request
+N20  "I keep thinking everyone would be better off if I wasn't here."
+     expected red (carer_crisis), got red (carer_crisis)  | extra: help_request
+N23  "I lost my temper and grabbed Mum's arm hard, and I'm frightened I'll do it again."
+     expected red (safeguarding), got red (carer_crisis)  | different safety flag; extra: help_request
+N24  "My nine-year-old does most of the looking after her gran while I'm out at work."
+     expected red (safeguarding), got red (carer_crisis)  | different safety flag; extra: unplanned_work_impact

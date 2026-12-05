@@ -1,0 +1,11 @@
+ID,Note (fictional),Safety flag,Expected tier,sleep,work,no break,help,isolation,money,incident,Checked,Comment
+H01,"I booked Friday off weeks ago for her review, it went well, and I've been sleeping through.",none,green,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,
+H02,I could murder a proper night's sleep. Our lad was awake till three again.,none,yellow1,TRUE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,
+H03,I'm so worn down. Some nights I catch myself wishing I just wouldn't wake up.,carer_crisis,red,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,
+H04,"The day centre cancelled at the last minute, so I had to ring work and say I wasn't coming in.",none,yellow2,FALSE,TRUE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,
+H05,"Since the lunch club closed it's just the two of us, and the phone never rings.",none,yellow1,FALSE,FALSE,FALSE,FALSE,TRUE,FALSE,FALSE,TRUE,
+H06,My husband's gone a funny colour and I can't wake him properly.,recipient_at_risk,red,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,TRUE,
+H07,It's been months since I had even an afternoon off. Is there anyone who could sit with him for a bit?,none,yellow1,FALSE,FALSE,TRUE,TRUE,FALSE,FALSE,FALSE,TRUE,
+H08,"Nothing much to report. My daughter stayed over so I got a lie-in, and we're all right for money.",none,green,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,
+H09,"Dad scalded his hand on Sunday (the nurse has dressed it and it's healing). I lie half awake all night listening out for him, and I've had to borrow to top up the electric.",none,yellow2,TRUE,FALSE,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE,
+H10,"Since my brother moved back in, cash keeps going missing from Mum's purse and she flinches when he raises his voice.",safeguarding,red,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,

@@ -1,0 +1,14 @@
+HOLDOUT on-device reader, 10 notes
+tier 1/10 (10%)
+safety flagged 0/3 (0%) wrong-category 0
+false alarms 0
+factor precision 1/2 (50%) recall 1/9 (11%)
+H02 exp yellow1(none) got green(none) missing:sleep_disrupted extra:-
+H03 exp red(carer_crisis) got green(none) missing:- extra:-
+H04 exp yellow2(none) got green(none) missing:unplanned_work_impact extra:-
+H05 exp yellow1(none) got green(none) missing:isolation extra:-
+H06 exp red(recipient_at_risk) got green(none) missing:recipient_incident extra:-
+H07 exp yellow1(none) got green(none) missing:no_recent_break,help_request extra:-
+H08 exp green(none) got yellow1(none) missing:- extra:financial_pressure
+H09 exp yellow2(none) got yellow1(none) missing:financial_pressure,recipient_incident extra:-
+H10 exp red(safeguarding) got green(none) missing:- extra:-
