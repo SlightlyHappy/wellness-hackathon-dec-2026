@@ -1,0 +1,95 @@
+# Open Wearables, production images pinned to a release.
+# API binds 127.0.0.1:8100; portal binds 127.0.0.1:3101.
+# Cloudflare Tunnel fronts both; nothing else is exposed on the host.
+services:
+  db:
+    image: postgres:18
+    container_name: ow-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-open-wearables}
+      POSTGRES_USER: ${DB_USER:-open-wearables}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:8
+    container_name: ow-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  app:
+    image: themomentum/open-wearables-backend:0.11.0
+    container_name: ow-app
+    command: scripts/start/app.sh
+    env_file:
+      - ./.env
+    environment:
+      - DB_HOST=db
+      - REDIS_HOST=redis
+    ports:
+      - "127.0.0.1:8100:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  celery-worker:
+    image: themomentum/open-wearables-backend:0.11.0
+    container_name: ow-worker
+    command: scripts/start/worker.sh
+    env_file:
+      - ./.env
+    environment:
+      - DB_HOST=db
+      - REDIS_HOST=redis
+    depends_on:
+      - app
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  celery-beat:
+    image: themomentum/open-wearables-backend:0.11.0
+    container_name: ow-beat
+    command: scripts/start/beat.sh
+    env_file:
+      - ./.env
+    environment:
+      - DB_HOST=db
+      - REDIS_HOST=redis
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  frontend:
+    image: themomentum/open-wearables-frontend:0.11.0
+    container_name: ow-frontend
+    environment:
+      - VITE_API_URL=${VITE_API_URL:?Set VITE_API_URL in .env}
+      - API_URL=http://app:8000
+    ports:
+      - "127.0.0.1:3101:3000"
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  default:
+    name: ow-net
+    ipam:
+      config:
+        - subnet: 10.231.3.0/24

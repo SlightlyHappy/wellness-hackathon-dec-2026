@@ -78,6 +78,20 @@ WHOOP_CLIENT_SECRET=...
 connection. `PUBLIC_API_URL` must be the public API URL, because it is sent to the vendor as the
 redirect base.
 
+## Open Wearables bridge
+
+The phone bridge (Apple Health / Health Connect) is a self-hosted Open Wearables deployment at
+`https://ow-api.bearsystems.co.uk`. This API holds its key server-side:
+
+```bash
+OPEN_WEARABLES_URL=https://ow-api.bearsystems.co.uk
+OPEN_WEARABLES_API_KEY=...
+```
+
+The bridge endpoints (`/api/bridge/invite`, `/status`, `/revoke`) are the next slice. The PWA must
+never receive `OPEN_WEARABLES_API_KEY`; it gets a single-use invitation code instead. See
+[docs/03-carewell/openwearables-bridge.md](../../docs/03-carewell/openwearables-bridge.md).
+
 ## Local
 
 ```bash
