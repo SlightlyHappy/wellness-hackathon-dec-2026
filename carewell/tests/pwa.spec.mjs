@@ -126,6 +126,13 @@ test('uses live suggestions while saving only signals the carer confirms', async
   await expect(page.locator('#logs article')).toContainText('Stretched');
   expect(sent).toHaveLength(2);
   expect(sent[1].messages.map(({ role }) => role)).toEqual(['user', 'assistant', 'user']);
+
+  await page.reload();
+  await expect(page.locator('#conversation-mode')).toContainText('Live demo');
+  await send(page, 'Dad needed care again today.');
+  await expect(page.getByRole('link', { name: 'View related care log' })).toBeVisible();
+  expect(sent[2].messages).toEqual([{ role: 'user', content: 'Dad needed care again today.' }]);
+  expect(sent[2].history).toEqual(['I’ve been covering care for Dad. It’s been a few weeks.']);
 });
 
 test('asks the carer to confirm or dismiss a suggested safety concern before saving', async ({ page }) => {
