@@ -19,7 +19,7 @@
       <p>Talk through your day and save what you want to remember.</p>
     </section>
     <section class="card" aria-label="Conversation">
-      <p class="small">Prototype · Use fictional care notes.</p>
+      <p class="small" id="conversation-mode">Local demo · Use fictional care notes.</p>
       <ol id="messages" aria-live="polite" aria-relevant="additions"></ol>
       <form id="conversation">
         <label for="note">Your message</label>
@@ -37,11 +37,13 @@
         <textarea id="context" name="context" rows="3" maxlength="4500"></textarea>
         <label for="occurred-on">Date of care <span class="small">(optional)</span></label>
         <input id="occurred-on" name="occurredOn" type="date">
+        <p id="signal-suggestions" class="small" hidden></p>
         <fieldset id="factors"><legend>Which of these apply?</legend></fieldset>
         <fieldset id="safety-flags">
           <legend>Do you have a safety concern?</legend>
           <p class="small">Select anything that may apply, even if you’re unsure.</p>
           <p id="safety-message" role="alert" hidden>If anyone is in immediate danger, contact local emergency services.</p>
+          <label id="safety-review" hidden><input type="checkbox">I’ve reviewed the suggested safety concerns and none applies.</label>
         </fieldset>
         <div class="actions"><button type="submit">Save log</button><button type="button" class="secondary" id="discard">Discard draft</button></div>
       </form>

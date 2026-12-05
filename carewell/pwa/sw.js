@@ -1,4 +1,4 @@
-const cacheName = 'carewell-app-v3';
+const cacheName = 'carewell-app-v5';
 const shell = ['./', './style.css', './app.mjs', './conversation.mjs', './storage.mjs', './tier.mjs', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

@@ -1,4 +1,4 @@
-import { advance, createLog } from './conversation.mjs';
+import { advance, createLog, relevantLogs } from './conversation.mjs';
 import { deleteLog, readLogs, saveLog } from './storage.mjs';
 import { factors, localDay, safetyFlags } from './tier.mjs';
 
@@ -11,8 +11,32 @@ const history = document.querySelector('#logs');
 const status = document.querySelector('#status');
 const send = conversation.querySelector('button');
 const safetyMessage = document.querySelector('#safety-message');
+const safetyReview = document.querySelector('#safety-review');
+const safetyReviewed = safetyReview.querySelector('input');
+const suggestions = document.querySelector('#signal-suggestions');
+const mode = document.querySelector('#conversation-mode');
 let savedLogs = [];
 let turns = [];
+let modelMessages = [];
+let suggestionsForCheckIn = null;
+let live = false;
+
+async function modelSignals(message) {
+  const messages = [...modelMessages, { role: 'user', content: message }];
+  const history = relevantLogs([...turns, message].join(' '), savedLogs)
+    .map(({ care, context }) => `${care} ${context}`.trim().slice(0, 500));
+  const response = await fetch('/api/conversation', {
+    method: 'POST',
+    cache: 'no-store',
+    headers: { 'content-type': 'application/json' },
+    signal: AbortSignal.timeout(11_000),
+    body: JSON.stringify({ messages, history }),
+  });
+  if (!response.ok) throw new Error('Conversation unavailable');
+  const result = await response.json();
+  if (!Array.isArray(result.factors) || !Array.isArray(result.safetyFlags)) throw new Error('Signals unavailable');
+  return result;
+}
 
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 
@@ -31,9 +55,14 @@ function addChoices(fieldset, name, choices) {
 const safetyGroup = document.querySelector('#safety-flags');
 addChoices(document.querySelector('#factors'), 'factors', factors);
 addChoices(safetyGroup, 'safetyFlags', safetyFlags);
-safetyGroup.addEventListener('change', () => {
-  safetyMessage.hidden = !safetyGroup.querySelector('input:checked');
-});
+function updateSafetyReview() {
+  const hasConfirmedFlag = Boolean(safetyGroup.querySelector('input[name="safetyFlags"]:checked'));
+  safetyMessage.hidden = !hasConfirmedFlag;
+  safetyReview.hidden = hasConfirmedFlag || !suggestionsForCheckIn?.safetyFlags.length;
+  safetyReviewed.required = !safetyReview.hidden;
+  if (safetyReview.hidden) safetyReviewed.checked = false;
+}
+safetyGroup.addEventListener('change', updateSafetyReview);
 
 function say(text, role, related) {
   const item = document.createElement('li');
@@ -83,9 +112,12 @@ function say(text, role, related) {
 
 function startCheckIn(focus = false) {
   turns = [];
+  modelMessages = [];
+  suggestionsForCheckIn = null;
   draft.hidden = true;
   logForm.reset();
-  safetyMessage.hidden = true;
+  updateSafetyReview();
+  suggestions.hidden = true;
   conversation.hidden = false;
   messages.replaceChildren();
   say('How has caring been for you today?', 'carewell');
@@ -143,24 +175,50 @@ function renderHistory() {
   }
 }
 
-conversation.addEventListener('submit', (event) => {
+conversation.addEventListener('submit', async (event) => {
   event.preventDefault();
   const text = note.value.trim();
-  if (!text) return;
+  if (!text || send.disabled) return;
   const newTurns = [...turns, text];
-  const result = advance(newTurns, savedLogs);
-  if (result.recordTurn !== false) turns = newTurns;
   say(text, 'carer');
-  say(result.reply, 'carewell', result.related);
   note.value = '';
   status.textContent = '';
+  send.disabled = true;
+  let signals;
+  if (live) {
+    status.textContent = 'Carewell is checking your note…';
+    try {
+      signals = await modelSignals(text);
+      suggestionsForCheckIn = signals;
+      status.textContent = '';
+    } catch {
+      suggestionsForCheckIn = null;
+      status.textContent = 'Live replies are unavailable. Using the built-in check-in for this turn.';
+    }
+  }
+  const result = advance(newTurns, savedLogs, signals);
+  if (result.recordTurn !== false) {
+    turns = newTurns;
+    modelMessages.push({ role: 'user', content: text }, { role: 'assistant', content: result.reply });
+  }
+  say(result.reply, 'carewell', result.related);
+  send.disabled = false;
   if (!result.draft) return;
 
   for (const [name, value] of Object.entries(result.draft)) {
     logForm.elements.namedItem(name).value = value;
   }
+  const suggestedChoices = [
+    ...(suggestionsForCheckIn?.factors ?? []).map((value) => Object.hasOwn(factors, value) ? factors[value] : null),
+    ...(suggestionsForCheckIn?.safetyFlags ?? []).map((value) => Object.hasOwn(safetyFlags, value) ? safetyFlags[value] : null),
+  ].filter(Boolean);
+  if (suggestedChoices.length) {
+    suggestions.textContent = `Please confirm what applies. Suggested from your check-in: ${suggestedChoices.join(' · ')}.`;
+    suggestions.hidden = false;
+  }
   conversation.hidden = true;
   draft.hidden = false;
+  updateSafetyReview();
   logForm.elements.namedItem('occurredOn').max = localDay();
   logForm.elements.namedItem('care').focus();
 });
@@ -210,6 +268,14 @@ try {
 } finally {
   send.disabled = false;
 }
+
+fetch('/api/conversation', { cache: 'no-store', signal: AbortSignal.timeout(3_000) })
+  .then((response) => response.ok ? response.json() : null)
+  .then((result) => {
+    live = result?.enabled === true;
+    if (live) mode.textContent = 'Live demo · Use fictional care notes. Your messages and short, relevant log excerpts are sent to OpenAI.';
+  })
+  .catch(() => {});
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});

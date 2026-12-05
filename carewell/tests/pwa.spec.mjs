@@ -105,3 +105,44 @@ test('sets a support boundary and keeps unapproved drafts out of history', async
   await page.reload();
   await expect(page.locator('#logs article')).toHaveCount(0);
 });
+
+test('uses live suggestions while saving only signals the carer confirms', async ({ page }) => {
+  const sent = [];
+  await page.route('**/api/conversation', async (route) => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { enabled: true } });
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ json: { topic: 'breaks', medicalRequest: false, factors: ['no_recent_break'], safetyFlags: [] } });
+  });
+  await page.goto('/');
+  await expect(page.locator('#conversation-mode')).toContainText('Live demo');
+  await send(page, 'I’ve been covering care for Dad.');
+  await expect(page.locator('.carewell').last()).toContainText('time to yourself');
+  await send(page, 'It’s been a few weeks.');
+  await expect(page.locator('#signal-suggestions')).toContainText('I haven’t had a break');
+  const factor = page.getByRole('checkbox', { name: 'I haven’t had a break from caring recently' });
+  await expect(factor).not.toBeChecked();
+  await factor.check();
+  await page.getByRole('button', { name: 'Save log' }).click();
+  await expect(page.locator('#logs article')).toContainText('Stretched');
+  expect(sent).toHaveLength(2);
+  expect(sent[1].messages.map(({ role }) => role)).toEqual(['user', 'assistant', 'user']);
+});
+
+test('asks the carer to confirm or dismiss a suggested safety concern before saving', async ({ page }) => {
+  await page.route('**/api/conversation', (route) => route.fulfill({
+    json: route.request().method() === 'GET'
+      ? { enabled: true }
+      : { topic: 'incident', medicalRequest: false, factors: [], safetyFlags: ['recipient_at_risk'] },
+  }));
+  await page.goto('/');
+  await expect(page.locator('#conversation-mode')).toContainText('Live demo');
+  await send(page, 'I am worried about Dad.');
+  const review = page.getByRole('checkbox', { name: 'I’ve reviewed the suggested safety concerns and none applies.' });
+  await expect(review).toBeVisible();
+  await page.getByRole('button', { name: 'Save log' }).click();
+  await expect(page.locator('#logs article')).toHaveCount(0);
+  await page.getByRole('checkbox', { name: 'The person I care for may be in danger now' }).check();
+  await expect(review).toBeHidden();
+  await page.getByRole('button', { name: 'Save log' }).click();
+  await expect(page.locator('#logs article')).toContainText('Needs help now');
+});

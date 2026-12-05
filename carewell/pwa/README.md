@@ -37,6 +37,12 @@ Set the project Root Directory to `carewell/pwa`, Framework Preset to **Other**,
 
 Check that the app launches from the home screen, keyboard dictation enters editable text, a local English voice reads replies when available, and a saved log remains visible after closing and reopening. The service worker caches app files. Care logs are stored in IndexedDB until deleted or cleared by the browser.
 
-## Connect a backend later
+## Test OpenAI locally
 
-The responder entry point is `advance` in `conversation.mjs`. It receives the current check-in and the logs already saved on the phone. An API integration can send the current check-in and only the selected history excerpts. Keep model credentials on the server.
+Run this from the repository root. Carewell reads `OPENAI_API_KEY` from the existing local `carewell/api/.env`, or from your terminal if the file has no key. Open **http://127.0.0.1:8001** for the live test.
+
+```powershell
+node carewell/openai/server.mjs
+```
+
+Use fictional notes. OpenAI receives the dialogue and up to two selected 500-character history excerpts, then classifies the follow-up topic and suggests factors and safety flags. Carewell uses support-only reply templates, and the carer confirms signals before the local rules evaluate the tier. The local server only listens on this computer. The static Vercel PWA uses the built-in responder.

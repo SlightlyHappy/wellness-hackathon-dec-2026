@@ -29,3 +29,15 @@ test('weekly factors use Monday boundaries and separate the event from save time
     previous: ['sleep_disrupted'],
   });
 });
+
+test('an older high-load week cannot replace a missing immediately preceding week', () => {
+  const logs = [
+    { occurredOn: '2026-11-22', factors: ['unplanned_work_impact', 'isolation'] },
+    { occurredOn: '2026-12-02', factors: ['unplanned_work_impact', 'sleep_disrupted'] },
+  ];
+  const { current, previous } = weeklyFactors(logs, '2026-12-05');
+  assert.deepEqual(previous, []);
+  assert.equal(evaluateTier(current, previous, []).rule, 'R2');
+  assert.equal(evaluateTier(current, previous, ['carer_crisis']).rule, 'R1');
+  assert.equal(evaluateTier(['sleep_disrupted', 'help_request'], previous, []).rule, 'R5');
+});

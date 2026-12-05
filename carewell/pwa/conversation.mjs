@@ -7,6 +7,16 @@ const topics = [
 ];
 
 const medicalRequest = /\b(dosage|dose|diagnose|diagnosis|prescribe|side effects)\b|\b(should|can) (i|we|they) (take|stop|start|give|change)\b/i;
+const modelQuestions = {
+  sleep: topics[0][1],
+  work: topics[1][1],
+  appointments: topics[2][1],
+  breaks: 'When did you last get some time to yourself?',
+  help: 'What would make the biggest difference for you right now?',
+  isolation: 'Is there anyone you’ve been able to talk to about how things have been?',
+  money: 'What part of the financial pressure would you most like support with?',
+  incident: 'What happened, and how did it affect you as a carer?',
+};
 const lowSignal = new Set([
   'about', 'after', 'again', 'and', 'are', 'been', 'before', 'but', 'can', 'could',
   'did', 'difficult', 'does', 'everything', 'for', 'from', 'had', 'has', 'have',
@@ -25,10 +35,17 @@ function words(text) {
   return text.toLowerCase().match(/[a-z]+/g) ?? [];
 }
 
-export function advance(turns, logs) {
+export function advance(turns, logs, signals) {
   const [care, ...context] = turns;
   const latest = turns.at(-1);
-  if (medicalRequest.test(latest)) {
+  const logDraft = { care, context: context.join('\n'), occurredOn: '' };
+  if (signals?.safetyFlags.length) {
+    return {
+      reply: 'I’m concerned someone might need help now. If anyone is in immediate danger, contact local emergency services.',
+      draft: logDraft,
+    };
+  }
+  if (medicalRequest.test(latest) || signals?.medicalRequest) {
     return {
       reply: 'I can help record what happened and how it affected you. Please ask a qualified health professional about medical decisions. What would you like to record about your caring day?',
       draft: null,
@@ -37,14 +54,15 @@ export function advance(turns, logs) {
   }
   if (turns.length === 1) {
     const [related] = relevantLogs(care, logs);
-    const question = topics.find(([pattern]) => pattern.test(care))?.[1]
+    const question = (signals && Object.hasOwn(modelQuestions, signals.topic) ? modelQuestions[signals.topic] : null)
+      ?? topics.find(([pattern]) => pattern.test(care))?.[1]
       ?? topics.find(([pattern]) => related && pattern.test(related.care))?.[1]
       ?? 'Thanks for sharing that. What part of today took the most out of you?';
     return { reply: related ? `You’ve logged something similar before. ${question}` : question, draft: null, related };
   }
   return {
     reply: 'I’ve put that into a draft. You can check what I captured and choose what to save.',
-    draft: { care, context: context.join('\n'), occurredOn: '' },
+    draft: logDraft,
   };
 }
 
