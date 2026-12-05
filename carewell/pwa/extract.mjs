@@ -62,12 +62,16 @@ export function inferDate(text, today) {
 }
 
 // Combine the deterministic floor with whatever the model returned.
+// The on-device reader is authoritative for what gets pre-ticked and for the safety alarm: small,
+// cheap models over-flag. Model-only findings are kept apart as "maybe" hints the carer can accept.
 export function mergeSignals(local, model) {
-  if (!model) return local;
+  if (!model) return { ...local, maybeFactors: [], maybeSafetyFlags: [] };
   return {
     topic: model.topic && model.topic !== 'general' ? model.topic : local.topic,
     medicalRequest: Boolean(model.medicalRequest || local.medicalRequest),
-    factors: [...new Set([...(model.factors ?? []), ...local.factors])],
-    safetyFlags: [...new Set([...(model.safetyFlags ?? []), ...local.safetyFlags])],
+    factors: local.factors,
+    safetyFlags: local.safetyFlags,
+    maybeFactors: (model.factors ?? []).filter((factor) => !local.factors.includes(factor)),
+    maybeSafetyFlags: (model.safetyFlags ?? []).filter((flag) => !local.safetyFlags.includes(flag)),
   };
 }

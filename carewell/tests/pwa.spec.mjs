@@ -161,9 +161,10 @@ test('uses live suggestions while saving only signals the carer confirms', async
   await send(page, "I've been covering care for Dad.");
   await expect(page.locator('.carewell').last()).toContainText('time to yourself');
   await send(page, "It's been a few weeks.");
-  await expect(page.locator('#signal-suggestions')).toContainText(/I haven.t had a break/);
+  await expect(page.locator('#signal-suggestions')).toContainText(/no recent break/);
   const factor = page.getByRole('checkbox', { name: /I haven.t had a break from caring recently/ });
-  await expect(factor).toBeChecked();
+  await expect(factor).not.toBeChecked();
+  await factor.check();
   await page.getByRole('button', { name: 'Save log' }).click();
   await expect(page.locator('#logs article')).toContainText('Stretched');
   expect(sent).toHaveLength(2);
@@ -182,6 +183,7 @@ test('asks the carer to confirm or dismiss a suggested safety concern before sav
   await openCheckIn(page);
   await expect(page.locator('#conversation-mode')).toContainText('Smart reading on');
   await send(page, 'I am worried about Dad.');
+  await send(page, 'He has not been himself today.');
   const review = page.getByRole('checkbox', { name: /I have reviewed the suggested safety concerns/ });
   await expect(review).toBeVisible();
   await page.getByRole('button', { name: 'Save log' }).click();

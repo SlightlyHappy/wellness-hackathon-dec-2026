@@ -640,7 +640,8 @@ conversation.addEventListener('submit', async (event) => {
     }
   }
   const incoming = mergeSignals(local, modelResult);
-  suggestionsForCheckIn = incoming;
+  // A model-only safety concern never raises the alarm reply, but it must still be confirmed or dismissed.
+  suggestionsForCheckIn = { ...incoming, safetyFlags: [...incoming.safetyFlags, ...incoming.maybeSafetyFlags] };
   const result = advance(newTurns, savedLogs, incoming);
   if (result.recordTurn !== false) {
     turns = newTurns;
@@ -662,8 +663,12 @@ conversation.addEventListener('submit', async (event) => {
   for (const input of $$('#factors input[name="factors"]')) {
     input.checked = (suggestionsForCheckIn?.factors ?? []).includes(input.value);
   }
+  const maybe = (suggestionsForCheckIn?.maybeFactors ?? []).map((value) => factorCopy[value]).filter(Boolean);
   if (suggestedChoices.length) {
-    suggestions.textContent = `Carewell pre-selected what it heard in your note: ${suggestedChoices.join(' · ')}. Check each one and change anything that is not right.`;
+    suggestions.textContent = `Carewell pre-selected what it heard in your note: ${suggestedChoices.join(' · ')}. Check each one and change anything that is not right.${maybe.length ? ` Carewell also wondered about: ${maybe.join(' · ')}. Tick them only if they apply.` : ''}`;
+    suggestions.hidden = false;
+  } else if (maybe.length) {
+    suggestions.textContent = `Carewell wondered about: ${maybe.join(' · ')}. Tick them only if they apply.`;
     suggestions.hidden = false;
   }
   conversation.hidden = true;

@@ -28,14 +28,16 @@ test('infers the date only when the note says it', () => {
   assert.equal(inferDate('Mum was tired', '2026-12-05'), '');
 });
 
-test('merging keeps the on-device floor when the model adds or fails', () => {
+test('merging keeps the on-device reader authoritative and holds model-only findings back as hints', () => {
   const local = extractSignals('I barely slept');
-  assert.deepEqual(mergeSignals(local, null), local);
-  const merged = mergeSignals(local, { topic: 'money', medicalRequest: false, factors: ['financial_pressure'], safetyFlags: [] });
-  assert.deepEqual(merged.factors.sort(), ['financial_pressure', 'sleep_disrupted']);
+  assert.deepEqual(mergeSignals(local, null).factors, local.factors);
+  const merged = mergeSignals(local, { topic: 'money', medicalRequest: false, factors: ['financial_pressure', 'sleep_disrupted'], safetyFlags: ['carer_crisis'] });
+  assert.deepEqual(merged.factors, ['sleep_disrupted']);
+  assert.deepEqual(merged.maybeFactors, ['financial_pressure']);
+  assert.deepEqual(merged.safetyFlags, []);
+  assert.deepEqual(merged.maybeSafetyFlags, ['carer_crisis']);
   assert.equal(merged.topic, 'money');
 });
-
 test('the seeded demo diary is dated this week and shows strain, not Steady', () => {
   const logs = demoDiary('2026-12-05');
   assert.equal(logs.length, 5);
