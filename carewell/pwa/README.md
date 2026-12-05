@@ -25,12 +25,9 @@ account choice, and nothing in the browser talks to the API host directly.
   Production would send a magic link instead.
 - **Local-first** — if the API is unreachable, the demo and account still open on this device.
   Records save to IndexedDB under the account's own database (`carewell-<userId>`).
-- **Care logs never leave the browser.** The API is used only for synthetic device signals and the
-  provider catalog. There is no diary upload, so two visitors never see each other's entries, even
-  when they both use the demo. The UI says this plainly; sign-out clears the session but keeps the
-  local records for `Continue as <name>`.
-- Sign-in survives a reload only while a session exists or the demo flag is set. Signing out
-  returns to the landing page.
+- **Saved care logs stay on the device.** Diaries live in IndexedDB (`carewell-<userId>`) and are never uploaded to `carewell-api`, so two visitors never see each other's entries even when both try the demo (which seeds five fictional entries once per browser via `demo-seed.mjs`). Sign-out clears the session token while keeping local records for `Continue as <name>`.
+- **Check-in & smart reading (`extract.mjs` + `api/conversation.mjs`):** On-device keyword and date rules always run as the authoritative baseline for pre-ticked factors and immediate safety alarms. When `OPENROUTER_API_KEY` is configured on Vercel (`OPENROUTER_MODEL`, default `google/gemini-2.5-flash-lite`), fictional check-in notes are also sent statelessly to `/api/conversation` for grounded follow-up questions, recap summaries (`careSummary` / `impactSummary`) and advisory factor/safety hints (`?local=1` forces on-device only). The check-in supports multi-turn Q&A, `End check-in` with a conversational recap, one-click `Save log` / `Change something`, repeat-occurrence linking (`View earlier care log`), local `About you` carer context, and on-device `Voice settings`.
+- Sign-in survives a reload only while a session exists or the demo flag is set. Signing out returns to the landing page.
 
 The API accepts any valid persona id (`^[a-z0-9-]{2,40}$`), which is what makes the passwordless
 account flow possible without new backend auth.
@@ -52,13 +49,17 @@ or Carer's Allowance. The route copy, official links and review prompts live in
 
 The report is assembled on the device. It is explicit that the council, NHS or DWP makes the
 decision, that it may cover only part of the care provided, and that it is not a statutory report.
-Printing uses the browser dialog; the app never uploads or emails the report.
+When a connected device session is present, an opt-in **Include device signals** checkbox adds a
+clearly labelled `Device signals (synthetic demo data)` summary (sleep debt, resting heart rate,
+HRV and activity) to both screen and print views with a non-clinical caveat; device signals are
+never sent to `/api/report`. Printing uses the browser dialog; the app never uploads or emails the
+report.
 
 The optional **Group entries with AI** step posts only the selected `ref`, `care`, `context` and
 dates to `/api/report` and validates the response against the same contract in the browser. If the
 endpoint, model or validation is unavailable it falls back to the source diary. `api/report.mjs` is
-the Vercel function; it stays disabled unless `CAREWELL_REPORT_BASE_URL` and
-`CAREWELL_REPORT_MODEL` are set. No model is configured in this demo, so the button stays hidden.
+the Vercel function; it uses `CAREWELL_REPORT_*` or falls back automatically to `OPENROUTER_API_KEY`
+and `OPENROUTER_MODEL` (live in production).
 
 ## Server connection
 
@@ -84,23 +85,23 @@ the end-to-end tests run.
 ## Tests
 
 ```powershell
-npm.cmd --prefix carewell/tests test       # unit: tier, conversation, OpenAI guard
-npm.cmd --prefix carewell/tests run test:e2e
+npm.cmd --prefix carewell/tests test       # 30 unit tests: tier, extract, conversation, OpenRouter/OpenAI & report guards
+npm.cmd --prefix carewell/tests run test:e2e  # 24 Playwright tests across iPhone 13 & Pixel 7 viewports
 ```
 
 The Playwright suite runs at iPhone 13 and Pixel 7 viewports against a static server (one worker,
-because the test server is single-threaded). It covers the PWA manifest, the demo, the full
-check-in → draft → save → reload path (including offline), safety-flag overrides, the
-live-suggestion path, account creation/sign-out, and the evidence report including offline and AI
-grouping fallback. Unit tests cover the tier rules, conversation boundary, OpenAI guard and the
-report contract.
+because the test server is single-threaded). It covers the PWA manifest, seeded demo diary, sample
+chips, conversational recap + edit + repeat-occurrence linking, carer profile & voice settings,
+safety-flag overrides, live-suggestion hints, Profile connected device state, account
+creation/sign-out, and the evidence report including wearable summary, offline mode and AI grouping
+fallback.
 
 ## Deploy
 
-Push to the branch: Vercel builds `carewell/pwa` with `npm run build` and serves `dist`. Pushing
-creates a **preview**; promote it to production with the deployment id (`create_deployment` with
-`target: "production"`). Preview URLs are behind Vercel authentication, so test the production
-alias.
+Pushes to `main` build `carewell/pwa` (`npm run build`) and deploy directly to Vercel **Production**
+(`https://carewell-pwa.vercel.app`), alongside serverless functions `api/conversation.mjs` and
+`api/report.mjs` (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL`). Feature branches build preview
+deployments behind Vercel authentication.
 
 The service worker uses runtime caching: navigations network-first with a cache fallback, assets
 stale-while-revalidate, `/api/*` never cached. Bump the cache name in `sw.js` when the routing

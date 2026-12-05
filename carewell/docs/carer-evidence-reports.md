@@ -37,8 +37,10 @@ Set these on the server to enable the OpenAI-compatible adapter:
 
 | Environment variable | Value |
 | --- | --- |
-| `CAREWELL_REPORT_BASE_URL` | OpenAI-compatible base URI including the API prefix, for example `http://127.0.0.1:11434/v1` when the app server and Ollama run on the same machine |
-| `CAREWELL_REPORT_MODEL` | The model ID on the configured service |
-| `CAREWELL_REPORT_API_KEY` | Optional server-side bearer key for the model service |
+| `CAREWELL_REPORT_BASE_URL` | OpenAI-compatible base URI including the API prefix, for example `http://127.0.0.1:11434/v1` (falls back to `https://openrouter.ai/api/v1` when `OPENROUTER_API_KEY` is set) |
+| `CAREWELL_REPORT_MODEL` | The model ID on the configured service (falls back to `OPENROUTER_MODEL` or `google/gemini-2.5-flash-lite`) |
+| `CAREWELL_REPORT_API_KEY` | Optional server-side bearer key for the model service (falls back to `OPENROUTER_API_KEY`) |
+
+When an active device session exists (`storedBiometrics()`), `/report.html` also offers an opt-in **Include device signals** checkbox that renders a `Device signals (synthetic demo data)` summary in the screen and print report with an explicit non-clinical/non-statutory caveat; device signals are never included in the `/api/report` grouping payload.
 
 The adapter appends `/chat/completions`. From a Vercel function, use a model endpoint reachable by that function. Loopback refers to the function’s own runtime. The report API checks browser origin, uses a 20-second model deadline and sends no-store responses. Origin checks do not provide user authentication. Before use with real care data, put model access behind authenticated deployment or app infrastructure, apply rate limits, and complete the repository’s privacy and clinical-safety review. Keep request bodies out of infrastructure logs and agree the model provider’s processing and retention terms.
