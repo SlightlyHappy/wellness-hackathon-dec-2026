@@ -814,7 +814,7 @@ if (location.port === '8001' || new URLSearchParams(location.search).has('live')
 // Restore an existing session or account, otherwise show the marketing site.
 let demoOnDevice = false;
 try { demoOnDevice = localStorage.getItem(demoKey) === '1'; } catch { /* ignore */ }
-if (api.hasSession() || account || demoOnDevice) {
+if (api.hasSession() || demoOnDevice) {
   enterApp();
 } else {
   showSite();

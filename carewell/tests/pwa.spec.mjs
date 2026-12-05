@@ -198,6 +198,8 @@ test('creates a passwordless account, survives reloads and signs out to the land
   await expect(page.locator('#greeting')).toContainText('Nina');
 
   await page.reload();
+  await expect(page.locator('#returning')).toContainText('Nina');
+  await page.locator('#returning-continue').click();
   await expect(page.getByRole('heading', { name: 'Your week, in one place.' })).toBeVisible();
 
   await openScreen(page, 'profile');

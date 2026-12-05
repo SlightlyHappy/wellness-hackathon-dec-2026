@@ -1,74 +1,92 @@
-# Carewell PWA
+# Carewell front end
 
-**Live demo:** https://carewell-pwa.vercel.app
+**Live:** https://carewell-pwa.vercel.app
 
-The public frontend is Vercel-only. `vercel.json` rewrites `/api/*` to the backend, so the browser
-never sees the infrastructure hostname.
+A Vite app on Vercel. `vercel.json` rewrites `/api/*` to the Carewell API, so the browser only ever
+sees the Vercel origin.
 
-The prototype uses a built-in conversational responder. Enter a fictional care note, answer the follow-up, review the draft, and save it. Start a second check-in on the same device and mention the same person or topic to exercise local history.
+## What is here
 
-The carer confirms factors and safety flags on the draft. The rules in `tier.mjs` use distinct factors from Monday-based weeks and apply R1–R6 in order. Safety flags apply to the check-in that recorded them. The saved tier is a snapshot. The prototype relies on the carer to flag safety concerns and never infers that silence means safety.
+| Route | What it is |
+|---|---|
+| `/` (signed out) | Marketing page: the problem, how it works, privacy, statutory support, install |
+| `/` (signed in) | The carer app: This week, Check-in, Support, Profile |
+| `/report.html` | Optional, carer-written care summary (printable, explicitly not statutory) |
+| `/council.html` | Synthetic council view with k=10 cell suppression |
 
-## Care summary
+The app is a single page with a hash router. The landing page becomes the app after a demo or
+account choice, and nothing in the browser talks to the API host directly.
 
-Open `/report.html` (linked from the header) for a printable carer-written summary: check-ins,
-incidents, safety flags and device signals. It is explicitly **not a statutory report**; unpaid
-carers have no routine reporting duty, and paid carers should follow their employer’s policy.
+## Accounts and sign-in
 
-## Council view
+- **Demo** — `POST /api/session` with `persona: carer-1`. No email, synthetic data.
+- **Account** — name and email only, no password. The email hashes to a stable persona id
+  (`u-xxxxxxxx`), the API seeds it, and the session token is kept in `localStorage`.
+  Production would send a magic link instead.
+- **Local-first** — if the API is unreachable, the demo and account still open on this device.
+  Records save to IndexedDB under the account's own database (`carewell-<userId>`). Signing out
+  clears the session but keeps the local records for `Continue as <name>`.
+- Sign-in survives a reload only while a session exists or the demo flag is set. Signing out
+  returns to the landing page.
 
-Open `/council.html` (linked at the bottom of the carer app) for the synthetic council dashboard:
-area tier shares, k=10 cell suppression and a drill-down refusal. It is static demo data; the
-production view reads only the aggregate gate.
+The API accepts any valid persona id (`^[a-z0-9-]{2,40}$`), which is what makes the passwordless
+account flow possible without new backend auth.
+
+## The weekly model
+
+The carer confirms factors and safety flags on the draft. `tier.mjs` uses distinct factors from
+Monday-based weeks and applies R1–R6 in order; safety flags always win. The saved tier is a
+snapshot, while the home card evaluates the current week. The prototype relies on the carer to
+flag safety concerns and never treats silence as safety. The strain reading is a prompt, not a
+diagnosis.
 
 ## Server connection
 
-On Vercel the PWA calls same-origin `/api/*`; `vercel.json` proxies it to the backend. For a local
-static server, pass `?api=http://127.0.0.1:3100` (or `window.CAREWELL_API_BASE`).
+On Vercel the app calls same-origin `/api/*`. For a local server, either run `npm run dev` (the Vite
+dev server proxies `/api` to the deployed API) or pass `?api=http://127.0.0.1:3100` to a static
+server.
 
-On load it creates a demo session (`carer-1`), fetches `/api/biometrics` and `/api/providers`, and
-mirrors saved care logs to `/api/care-logs`. IndexedDB stays the local cache; if the API is
-unreachable the PWA stays in local mode and keeps working.
+The app fetches `/api/biometrics` (28 days plus features), `/api/providers` and `/api/care-logs`.
+Profile → Connected signals can connect a provider in demo mode (`POST /api/connect/:provider`).
 
 ## Run locally
 
-From the repository root:
-
 ```powershell
-python -m http.server 8000 --directory carewell/pwa
+cd carewell/pwa
+npm install
+npm run dev        # http://localhost:5173, /api proxied to carewell-api
+npm run build      # dist/ for Vercel
 ```
 
-Open http://localhost:8000. Use the live HTTPS URL for testing on another device.
+The source is also servable by any static file server (`python -m http.server 8000`), which is how
+the end-to-end tests run.
 
-Try “I was up twice with Dad last night”, answer “Three nights this week”, then edit and save the draft. Reload and enter “Dad needed help again” to see the link to the saved log.
-
-## Run the tests
-
-From the repository root in a separate terminal:
+## Tests
 
 ```powershell
-npm.cmd --prefix carewell/tests test
-npm.cmd --prefix carewell/tests ci
+npm.cmd --prefix carewell/tests test       # unit: tier, conversation, OpenAI guard
 npm.cmd --prefix carewell/tests run test:e2e
 ```
 
-The end-to-end suite uses installed Microsoft Edge and starts its own local Python server. Its phone-sized viewports cover the web flow. Check home-screen installation, keyboard dictation, and audible playback on physical phones.
+The Playwright suite runs at iPhone 13 and Pixel 7 viewports against a static server. It covers the
+PWA manifest, the demo, the full check-in → draft → save → reload path (including offline),
+safety-flag overrides, the live-suggestion path, and account creation/sign-out.
 
-## Preview on Vercel
+## Deploy
 
-Set the project Root Directory to `carewell/pwa`, Framework Preset to **Other**, and serve the root directory as static files. Use the same preview URL when testing saved history. A different browser, device, or preview hostname has its own storage.
+Push to the branch: Vercel builds `carewell/pwa` with `npm run build` and serves `dist`. Pushing
+creates a **preview**; promote it to production with the deployment id (`create_deployment` with
+`target: "production"`). Preview URLs are behind Vercel authentication, so test the production
+alias.
 
-- On iPhone, open the URL in Safari and use **Share → Add to Home Screen**.
-- On Android, open the URL in Chrome and use the browser menu to install.
+The service worker uses runtime caching: navigations network-first with a cache fallback, assets
+stale-while-revalidate, `/api/*` never cached. Bump the cache name in `sw.js` when the routing
+changes.
 
-Check that the app launches from the home screen, keyboard dictation enters editable text, a local English voice reads replies when available, and a saved log remains visible after closing and reopening. The service worker caches app files. Care logs are stored in IndexedDB until deleted or cleared by the browser.
+## Known limits
 
-## Test OpenAI locally
-
-Run this from the repository root. Carewell reads `OPENAI_API_KEY` from the existing local `carewell/api/.env`, or from your terminal if the file has no key. Open **http://127.0.0.1:8001** for the live test.
-
-```powershell
-node carewell/openai/server.mjs
-```
-
-Use fictional notes. OpenAI receives the dialogue and up to two selected 500-character history excerpts, then classifies the follow-up topic and suggests factors and safety flags. Carewell uses support-only reply templates, and the carer confirms signals before the local rules evaluate the tier. The local server only listens on this computer. The static Vercel PWA uses the built-in responder.
+- Accounts are an email hash, not authentication. Anyone who knows the email can recreate the
+  session; there is no server-side user table or magic link yet.
+- Biometrics and provider connections are synthetic. No vendor credentials are configured.
+- The council view is static demo data; production would read only the aggregate gate.
+- Consent toggles are demo preferences, not an auditable consent record.
