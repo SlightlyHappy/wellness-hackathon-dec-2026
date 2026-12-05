@@ -1,6 +1,6 @@
 # Carewell presentations
 
-[Carewell Hackathon Pitch, final two-minute deck](Carewell-Hackathon-Pitch-2min-Final.pptx) includes six slides, a 45-second demo beat and scannable demo codes on the opening and closing slides. The speaker notes distinguish the deployed web app from the local OpenAI check-in.
+[Carewell Hackathon Pitch, final two-minute deck](Carewell-Hackathon-Pitch-2min-Reports.pptx) includes six slides, a 45-second demo and scannable demo codes on the opening and closing slides. Slide 4 shows how carers can turn selected logs into printable evidence reports for NHS, council and benefits processes.
 
 PPT Master is pinned as a Git submodule. After cloning this repository, run:
 
