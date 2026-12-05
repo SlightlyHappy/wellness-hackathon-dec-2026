@@ -27,6 +27,7 @@ main { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
 #messages strong { font-size: .82rem; }
 #messages p, article p { white-space: pre-wrap; overflow-wrap: anywhere; }
 #messages a { display: block; width: fit-content; margin-top: .45rem; }
+.response-source { display: block; color: #4a5d57; margin-top: .45rem; }
 form { display: grid; gap: .6rem; }
 h2 + form { margin-top: 1rem; }
 label { font-weight: 650; }
@@ -52,3 +53,8 @@ article p { margin-top: .55rem; }
 .install { padding-inline: .3rem; }
 .install summary { cursor: pointer; font-weight: 650; }
 .install p { margin-top: .55rem; }
+#voice-settings { margin-top: .75rem; }
+#voice-settings label, #voice-choice { display: block; margin-top: .55rem; }
+#profile-settings { margin-top: .75rem; }
+#profile-form { margin-top: .55rem; }
+#voice-choice { max-width: 100%; font: inherit; padding: .4rem; }

@@ -25,11 +25,18 @@
         <label for="note">Your message</label>
         <textarea id="note" rows="3" maxlength="1500" required aria-describedby="dictation"></textarea>
         <p id="dictation" class="small">Type or tap the microphone on your phone’s keyboard to dictate.</p>
-        <button type="submit">Send</button>
+        <div class="actions">
+          <button type="submit">Send</button>
+          <button type="button" class="secondary" id="finish-check-in" hidden>End check-in</button>
+        </div>
       </form>
+      <div class="actions" id="recap-actions" hidden>
+        <button type="button" id="save-recap">Save log</button>
+        <button type="button" class="secondary" id="change-recap">Change something</button>
+      </div>
     </section>
     <section class="card" id="draft" hidden aria-labelledby="draft-heading">
-      <h2 id="draft-heading">Review your care log</h2>
+      <h2 id="draft-heading">Edit your care log</h2>
       <form id="log-form">
         <label for="care">What happened</label>
         <textarea id="care" name="care" rows="3" required maxlength="1500"></textarea>
@@ -37,11 +44,12 @@
         <textarea id="context" name="context" rows="3" maxlength="4500"></textarea>
         <label for="occurred-on">Date of care <span class="small">(optional)</span></label>
         <input id="occurred-on" name="occurredOn" type="date">
-        <p id="signal-suggestions" class="small" hidden></p>
+        <label id="repeat-link-choice" hidden><input type="checkbox" name="repeatOccurrence"> Mark as a repeat of the earlier care log</label>
         <fieldset id="factors"><legend>Which of these apply?</legend></fieldset>
         <fieldset id="safety-flags">
           <legend>Do you have a safety concern?</legend>
           <p class="small">Select anything that may apply, even if you’re unsure.</p>
+          <p id="possible-safety-concern" class="small" hidden></p>
           <p id="safety-message" role="alert" hidden>If anyone is in immediate danger, contact local emergency services.</p>
           <label id="safety-review" hidden><input type="checkbox">I’ve reviewed the suggested safety concerns and none applies.</label>
         </fieldset>
@@ -58,6 +66,22 @@
       <summary>Install on your phone</summary>
       <p><strong>iPhone:</strong> Open in Safari, tap Share, then Add to Home Screen. Enable Open as Web App if shown.</p>
       <p><strong>Android:</strong> Open in Chrome, tap the menu, then Install or Add to Home screen.</p>
+    </details>
+    <details class="install" id="voice-settings" hidden>
+      <summary>Voice settings</summary>
+      <label for="voice-choice">On-device voice</label>
+      <select id="voice-choice"></select>
+    </details>
+    <details class="install" id="profile-settings">
+      <summary>About you</summary>
+      <p class="small">Optional. Saved on this device and shared as context during a live check-in.</p>
+      <form id="profile-form">
+        <label for="profile-name">Preferred name</label>
+        <input id="profile-name" name="name" maxlength="60" autocomplete="given-name">
+        <label for="profile-context">Anything Carewell should know about your caring role?</label>
+        <textarea id="profile-context" name="context" rows="2" maxlength="400"></textarea>
+        <button type="submit" class="secondary">Save profile</button>
+      </form>
     </details>
   </main>
 </body>
