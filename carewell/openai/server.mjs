@@ -1,7 +1,9 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { Readable } from 'node:stream';
 import { parseEnv } from 'node:util';
 import { createConversationHandler } from './conversation.mjs';
+import { configuredReportHandler } from '../pwa/api/report.mjs';
 
 const host = '127.0.0.1';
 const port = Number(process.env.CAREWELL_PORT ?? 8001);
@@ -18,11 +20,13 @@ const conversation = createConversationHandler({
   apiKey,
   model: settings.OPENAI_MODEL || process.env.OPENAI_MODEL,
 });
+const report = configuredReportHandler(process.env, origin);
 const files = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/report.html', ['report.html', 'text/html; charset=utf-8']],
   ['/manifest.webmanifest', ['manifest.webmanifest', 'application/manifest+json']],
-  ['/style.css', ['style.css', 'text/css; charset=utf-8']],
-  ...['app.mjs', 'conversation.mjs', 'storage.mjs', 'tier.mjs', 'sw.js'].map((path) => [`/${path}`, [path, 'text/javascript; charset=utf-8']]),
+  ...['style.css', 'report.css'].map((path) => [`/${path}`, [path, 'text/css; charset=utf-8']]),
+  ...['app.mjs', 'conversation.mjs', 'storage.mjs', 'tier.mjs', 'sw.js', 'report.mjs', 'report-core.mjs'].map((path) => [`/${path}`, [path, 'text/javascript; charset=utf-8']]),
   ...['icon-192.png', 'icon-512.png'].map((path) => [`/${path}`, [path, 'image/png']]),
 ]);
 
@@ -49,8 +53,14 @@ async function apiResponse(incoming) {
 createServer(async (incoming, outgoing) => {
   try {
     const url = new URL(incoming.url, origin);
-    if (url.pathname === '/api/conversation') {
-      const response = await apiResponse(incoming);
+    if (url.pathname === '/api/conversation' || url.pathname === '/api/report') {
+      const response = url.pathname === '/api/conversation'
+        ? await apiResponse(incoming)
+        : await report(new Request(`${origin}/api/report`, {
+          method: incoming.method,
+          headers: incoming.headers,
+          ...(incoming.method === 'POST' ? { body: Readable.toWeb(incoming), duplex: 'half' } : {}),
+        }));
       outgoing.writeHead(response.status, Object.fromEntries(response.headers));
       outgoing.end(Buffer.from(await response.arrayBuffer()));
       return;

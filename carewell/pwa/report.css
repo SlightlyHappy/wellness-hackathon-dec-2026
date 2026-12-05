@@ -1,0 +1,25 @@
+#report-controls { display: grid; gap: .8rem; margin: 0; }
+#report-controls > label { display: block; padding: 0; font-weight: 650; }
+#report-controls select { width: 100%; font: inherit; padding: .55rem; }
+.report-dates { display: flex; flex-wrap: wrap; gap: .8rem; }
+.report-dates label { display: grid; flex: 1 1 9rem; }
+#report-controls input[type="date"] { width: 100%; }
+#report-controls .report-check, #report-entries label { display: flex; gap: .6rem; align-items: baseline; }
+#report-entries { max-height: 22rem; overflow-y: auto; }
+#report-entries label + label { border-top: 1px solid #d9e0d6; }
+#report-entries span { overflow-wrap: anywhere; }
+#report-entries small { display: block; color: #4a5d57; white-space: pre-wrap; }
+#report-entries label:focus-within { background: #e8f0e9; }
+#report-status:not(:empty), #report-actions { margin-bottom: 1rem; }
+#report-preview section { margin-top: 1.3rem; }
+#report-preview h3 { margin-top: .7rem; }
+#report-preview h4 { margin: .6rem 0 .25rem; }
+#report-preview .evidence { padding-top: .65rem; margin-top: .65rem; border-top: 1px solid #d9e0d6; }
+@media print {
+  @page { margin: 16mm; }
+  :root { color: #000; background: #fff; font-size: 11pt; }
+  header, main > :not(#report-preview) { display: none !important; }
+  main { width: auto; padding: 0; }
+  #report-preview { padding: 0; border: 0; background: transparent; }
+  #report-preview h2, #report-preview h3 { break-after: avoid; }
+}
