@@ -4,7 +4,7 @@ const port = Number(process.env.CAREWELL_TEST_PORT ?? 18465);
 const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
-  testMatch: ['pwa.spec.mjs', 'report.spec.mjs'],
+  testMatch: ['pwa.spec.mjs', 'report.spec.mjs', 'voice.spec.mjs'],
   // The static test server is single-threaded; parallel workers starve asset requests.
   workers: 1,
   use: { baseURL, channel: 'msedge' },

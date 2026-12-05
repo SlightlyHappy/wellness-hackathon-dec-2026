@@ -35,6 +35,7 @@ const voiceMic = $('#voice-mic');
 const voiceMicLabel = $('#voice-mic-label');
 const voiceState = $('#voice-state');
 const voiceStop = $('#voice-stop');
+const voiceRepliesBox = $('#voice-replies');
 const handsFreeBox = $('#voice-hands-free');
 const profileForm = $('#profile-form');
 const serverStatus = $('#server-status');
@@ -660,6 +661,7 @@ async function initVoice() {
     const data = await response.json();
     if (!data?.enabled) return;
     voiceReady = true;
+    voiceReplies = voiceRepliesBox?.checked !== false;
     voiceBar.hidden = false;
   } catch {
     // Voice is optional; typing always works.
@@ -691,11 +693,14 @@ function speakLocal(text) {
   if (!('speechSynthesis' in window)) { setVoiceState('idle'); return; }
   const voices = localVoices();
   const voice = voices.find((entry) => entry.voiceURI === voiceChoice?.value) ?? preferredVoice(voices);
-  if (!voice) { setVoiceState('idle'); return; }
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.voice = voice;
-  utterance.lang = voice.lang;
+  if (voice) {
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+  } else {
+    utterance.lang = 'en-GB';
+  }
   utterance.onend = onSpeechEnd;
   utterance.onerror = onSpeechEnd;
   setVoiceState('speaking');
@@ -715,6 +720,7 @@ async function speakText(text) {
     });
     if (!response.ok) throw new Error('tts');
     const data = await response.arrayBuffer();
+    if (audioContext.state !== 'running') await audioContext.resume().catch(() => {});
     const buffer = await audioContext.decodeAudioData(data);
     voiceSource = audioContext.createBufferSource();
     voiceSource.buffer = buffer;
@@ -842,15 +848,36 @@ function stopVoice() {
 }
 
 voiceMic?.addEventListener('click', () => {
-  voiceReplies = true;
+  if (voiceRepliesBox && !voiceRepliesBox.checked) {
+    voiceRepliesBox.checked = true;
+    voiceReplies = true;
+  }
   startListening();
 });
 voiceStop?.addEventListener('click', () => {
   stopVoice();
 });
+voiceRepliesBox?.addEventListener('change', () => {
+  voiceReplies = voiceRepliesBox.checked;
+  if (!voiceReplies) stopSpeaking();
+});
 handsFreeBox?.addEventListener('change', () => {
   handsFree = handsFreeBox.checked;
 });
+
+// Browsers only allow audio after a gesture. Prime both engines on the first one.
+let speechPrimed = false;
+function primeSpeech() {
+  if (speechPrimed || !('speechSynthesis' in window)) return;
+  speechPrimed = true;
+  const utterance = new SpeechSynthesisUtterance(' ');
+  utterance.volume = 0;
+  speechSynthesis.speak(utterance);
+}
+document.addEventListener('pointerdown', () => {
+  unlockVoiceAudio();
+  primeSpeech();
+}, { once: true, capture: true });
 
 function addChoices(fieldset, name, choices) {
   for (const [value, text] of Object.entries(choices)) {
