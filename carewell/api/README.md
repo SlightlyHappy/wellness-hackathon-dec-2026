@@ -3,26 +3,64 @@
 Backend for the hackathon build. Runs on `slightly-computer`, exposed publicly through the
 existing Cloudflare Tunnel, consumed by the Vercel PWA.
 
-- Node 22, plain ESM JavaScript, Hono, built-in `node:sqlite`
+- Node 22+, plain ESM JavaScript, Hono, built-in `node:sqlite`
 - Binds `127.0.0.1:3100`; Cloudflare Tunnel and Tailscale reach it locally
 - Synthetic data only
+- OAuth tokens and provider secrets live here, never in the browser
+
+## Architecture
+
+```
+PWA (Vercel) ──Bearer──► carewell-api ──adapter──► provider cloud
+                              │
+                              ├── biometric_daily (normalised)
+                              ├── features.js (7/28-day baselines)
+                              └── oauth_connections (tokens)
+```
 
 ## Endpoints
 
 | Method | Path | Purpose |
 |---|---|---|
+| POST | `/api/session` | `{persona}` → `{token, userId}` (demo bearer) |
+| GET | `/api/me` | user + connected providers |
+| GET | `/api/providers` | device catalog with live/mock status |
+| POST | `/api/connect/:provider` | connect; mock mode seeds 60 days, live returns an authorize URL |
+| GET | `/api/oauth/:provider/callback` | exchange code, store tokens, redirect to `APP_URL` |
+| POST | `/api/connections/:provider/revoke` | disconnect + wipe tokens |
+| POST | `/api/sync/:provider` | pull/normalise/upsert; body `{from,to,days,mode}` |
+| GET | `/api/biometrics?from=&to=` | raw rows, merged daily series, computed features |
+| POST | `/api/import` | `{source, rows[]}` — universal CSV/JSON escape hatch |
 | GET | `/healthz` | liveness + DB check |
-| GET | `/api/ping` | connectivity / CORS check |
-| GET | `/` | service info |
 
-Product endpoints (`/api/notes`, `/api/weeks/:week`, `/api/support`, `/api/aggregate/council`) land next.
+All `/api/*` except `/api/session`, `/api/ping`, `/api/providers` need
+`Authorization: Bearer <token>`.
+
+## Providers
+
+| Provider | Status | Notes |
+|---|---|---|
+| `mock` | demo | deterministic data, no credentials |
+| `oura` | live-capable | full OAuth + fetch adapter; set `OURA_CLIENT_ID`/`OURA_CLIENT_SECRET` |
+| `withings` | mock | normaliser ready; OAuth exchange not wired |
+| `whoop` | mock | normaliser ready; OAuth exchange not wired |
+| `google-health` | mock | Fitbit/Pixel; replaces dead Fitbit Web API |
+| `garmin` | partner | demo data only; Health API needs approval |
+| `dexcom` | partner | glucose not ingested yet |
+| `apple-health`, `health-connect`, `samsung-health` | on-device | not reachable from a PWA |
+| `fitbit-legacy` | legacy | turned off 2 Nov 2026 |
+
+`POST /api/connect/:provider` with `{"mode":"mock"}` works for every provider that has demo data.
+With `{"mode":"live"}` only `oura` is accepted until the others are wired.
 
 ## Local
 
 ```bash
 npm install
 cp .env.example .env
-npm start          # http://127.0.0.1:3100
+npm test          # 8 tests, node --test
+npm run seed      # 3 personas, 60 days each
+npm start         # http://127.0.0.1:3100
 ```
 
 ## Deploy
@@ -32,8 +70,8 @@ npm start          # http://127.0.0.1:3100
 ```
 
 Copies `carewell/api` to `~/projects/wellness-hackathon/carewell/api` on the server, installs
-deps, installs/restarts the `carewell-api` user service, and prints the health check.
-`data/` and `.env` on the server are preserved.
+deps, runs the tests, installs/restarts the `carewell-api` user service, and prints the health
+check. `data/` and `.env` on the server are preserved.
 
 Logs: `journalctl --user -u carewell-api -f`
 
@@ -41,24 +79,20 @@ Logs: `journalctl --user -u carewell-api -f`
 
 Public URL: **https://carewell-api.bearsystems.co.uk**
 
-The `slightly_1` tunnel (`7a7d9873-af24-4f69-8f5e-be8fa53239b3`) has an ingress rule
-`carewell-api.bearsystems.co.uk → http://127.0.0.1:3100`, plus a proxied CNAME to
-`7a7d9873-af24-4f69-8f5e-be8fa53239b3.cfargotunnel.com`. No further dashboard work needed.
+The `slightly_1` tunnel has an ingress rule `carewell-api.bearsystems.co.uk → http://127.0.0.1:3100`
+plus a proxied CNAME to `7a7d9873-af24-4f69-8f5e-be8fa53239b3.cfargotunnel.com`.
 
 ## Frontend env (Vercel)
 
 ```bash
-# Next.js
-NEXT_PUBLIC_API_BASE_URL=https://carewell-api.bearsystems.co.uk
-# Vite
-VITE_API_BASE_URL=https://carewell-api.bearsystems.co.uk
+NEXT_PUBLIC_API_BASE_URL=https://carewell-api.bearsystems.co.uk   # Next.js
+VITE_API_BASE_URL=https://carewell-api.bearsystems.co.uk          # Vite
 ```
 
-Add the Vercel production origin to `ALLOWED_ORIGINS` on the server when you want to stop
-reflecting every origin. During the hackathon `*` is fine; the data is synthetic and the API
-has no auth. Do not let the service worker cache `/api/*`.
+## Rules
 
-## Trust boundary
-
-No real personal data, ever. The DB is a local SQLite file on the server; keep it off git
-(`data/` is ignored). The API key for the LLM/ASR providers lives in `.env` on the server only.
+- No real personal data. Synthetic only until a DPIA exists.
+- Wellbeing, not diagnosis. Device data is a load/trend signal, never a clinical output.
+- No emotion inference from voice, face, or biometrics.
+- Tokens never leave the server; the PWA only ever holds a demo session token.
+- `data/` (SQLite, session secret) is gitignored.

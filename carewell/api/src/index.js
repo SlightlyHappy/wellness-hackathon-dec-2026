@@ -1,17 +1,38 @@
+import { randomBytes } from 'node:crypto'
 import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { logger } from 'hono/logger'
-import { db, initDb } from './db.js'
+import { db, initDb, upsertBiometricRows } from './db.js'
+import { issueToken, requireUser } from './auth.js'
+import {
+  PROVIDERS,
+  buildAuthorizeUrl,
+  listProviders,
+  normaliseUnified,
+  providerConfigured,
+} from './providers.js'
+import { computeFeatures, mergeDaily } from './features.js'
+import { ensureSeeded, seedIfEmpty } from './seed.js'
+import {
+  createSyncRun,
+  finishLiveConnection,
+  finishSyncRun,
+  saveMockConnection,
+  syncProvider,
+} from './sync.js'
 
 const PORT = Number(process.env.PORT ?? 3100)
 const HOST = process.env.HOST ?? '127.0.0.1'
+const APP_URL = process.env.APP_URL ?? 'http://localhost:5173'
+const PUBLIC_API_URL = process.env.PUBLIC_API_URL ?? 'http://127.0.0.1:3100'
 const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? '*')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean)
 
 initDb()
+seedIfEmpty()
 
 const app = new Hono()
 app.use('*', logger())
@@ -24,10 +45,14 @@ app.use(
       if (allowedOrigins.includes('*')) return origin
       return allowedOrigins.includes(origin) ? origin : null
     },
-    allowHeaders: ['content-type', 'x-demo-key'],
+    allowHeaders: ['content-type', 'authorization', 'x-demo-key'],
     maxAge: 600,
   }),
 )
+
+const today = () => new Date().toISOString().slice(0, 10)
+const daysAgo = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
+const validId = (id) => typeof id === 'string' && /^[a-z0-9-]{2,40}$/.test(id)
 
 app.get('/healthz', (c) => {
   const row = db.prepare('SELECT 1 AS ok').get()
@@ -45,11 +70,188 @@ app.get('/api/ping', (c) =>
 app.get('/', (c) =>
   c.json({
     service: 'carewell-api',
-    version: '0.1.0',
+    version: '0.2.0',
     syntheticOnly: true,
-    docs: ['/healthz', '/api/ping'],
+    docs: ['/healthz', '/api/ping', '/api/providers'],
   }),
 )
+
+// --- demo session ---------------------------------------------------------
+
+app.post('/api/session', async (c) => {
+  const body = await c.req.json().catch(() => ({}))
+  const persona = body.persona ?? 'carer-1'
+  if (!validId(persona)) return c.json({ error: 'invalid_persona' }, 400)
+
+  db.prepare('INSERT INTO users (id) VALUES (?) ON CONFLICT(id) DO NOTHING').run(persona)
+  ensureSeeded(persona)
+
+  return c.json({ token: issueToken(persona), userId: persona })
+})
+
+app.get('/api/me', requireUser, (c) => {
+  const userId = c.get('userId')
+  const user = db
+    .prepare('SELECT id, created_at, nation, la_code, age_band, employment_band FROM users WHERE id = ?')
+    .get(userId)
+  const connections = db
+    .prepare(`
+      SELECT provider, mode, connected_at, expires_at
+      FROM oauth_connections
+      WHERE user_id = ? AND revoked_at IS NULL
+      ORDER BY provider
+    `)
+    .all(userId)
+  return c.json({ user, connections })
+})
+
+// --- providers and connections -------------------------------------------
+
+app.get('/api/providers', (c) => c.json({ providers: listProviders() }))
+
+app.post('/api/connect/:provider', requireUser, async (c) => {
+  const userId = c.get('userId')
+  const providerId = c.req.param('provider')
+  const provider = PROVIDERS[providerId]
+  if (!provider) return c.json({ error: 'unknown_provider' }, 404)
+
+  const body = await c.req.json().catch(() => ({}))
+  const wantsLive = body.mode === 'live' && provider.live && providerConfigured(provider)
+
+  if (!wantsLive) {
+    if (!provider.mockDaily) {
+      return c.json(
+        { error: 'no_demo_data', message: provider.note ?? 'This provider has no demo data.' },
+        400,
+      )
+    }
+    saveMockConnection(userId, providerId)
+    const runId = createSyncRun(userId, providerId)
+    try {
+      const result = await syncProvider(userId, providerId, { mode: 'mock' })
+      finishSyncRun(runId, 'ok', result.written)
+      return c.json({ connected: true, ...result })
+    } catch (err) {
+      finishSyncRun(runId, 'error', 0, err.message)
+      throw err
+    }
+  }
+
+  const state = randomBytes(16).toString('hex')
+  const expiresAt = new Date(Date.now() + 10 * 60_000).toISOString()
+  db.prepare('INSERT INTO oauth_states (state, user_id, provider, expires_at) VALUES (?, ?, ?, ?)').run(
+    state,
+    userId,
+    providerId,
+    expiresAt,
+  )
+
+  const redirectUri = `${PUBLIC_API_URL}/api/oauth/${providerId}/callback`
+  return c.json({ mode: 'live', authorizeUrl: buildAuthorizeUrl(provider, state, redirectUri) })
+})
+
+app.get('/api/oauth/:provider/callback', async (c) => {
+  const providerId = c.req.param('provider')
+  const provider = PROVIDERS[providerId]
+  const { code, state, error } = c.req.query()
+  const fail = (message) => c.redirect(`${APP_URL}/?error=${encodeURIComponent(message)}`)
+
+  if (error) return fail(error)
+  if (!provider || !code || !state) return fail('missing_code')
+
+  const row = db
+    .prepare('SELECT * FROM oauth_states WHERE state = ? AND provider = ?')
+    .get(state, providerId)
+  if (!row) return fail('bad_state')
+  db.prepare('DELETE FROM oauth_states WHERE state = ?').run(state)
+  if (Date.parse(row.expires_at) < Date.now()) return fail('expired_state')
+
+  try {
+    const redirectUri = `${PUBLIC_API_URL}/api/oauth/${providerId}/callback`
+    await finishLiveConnection(providerId, row.user_id, code, redirectUri)
+    await syncProvider(row.user_id, providerId, { mode: 'live' })
+    return c.redirect(`${APP_URL}/?connected=${providerId}`)
+  } catch (err) {
+    return fail(err.message)
+  }
+})
+
+app.post('/api/connections/:provider/revoke', requireUser, (c) => {
+  const userId = c.get('userId')
+  const providerId = c.req.param('provider')
+  db.prepare(`
+    UPDATE oauth_connections
+    SET revoked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now'),
+        access_token = NULL, refresh_token = NULL
+    WHERE user_id = ? AND provider = ?
+  `).run(userId, providerId)
+  return c.json({ revoked: true, provider: providerId })
+})
+
+// --- data ----------------------------------------------------------------
+
+app.post('/api/sync/:provider', requireUser, async (c) => {
+  const userId = c.get('userId')
+  const providerId = c.req.param('provider')
+  if (!PROVIDERS[providerId]) return c.json({ error: 'unknown_provider' }, 404)
+
+  const body = await c.req.json().catch(() => ({}))
+  const runId = createSyncRun(userId, providerId)
+  try {
+    const result = await syncProvider(userId, providerId, {
+      mode: body.mode,
+      from: body.from,
+      to: body.to,
+      days: body.days,
+    })
+    finishSyncRun(runId, 'ok', result.written)
+    return c.json(result)
+  } catch (err) {
+    finishSyncRun(runId, 'error', 0, err.message)
+    return c.json({ error: 'sync_failed', message: err.message }, 502)
+  }
+})
+
+app.get('/api/biometrics', requireUser, (c) => {
+  const userId = c.get('userId')
+  const to = c.req.query('to') ?? today()
+  const from = c.req.query('from') ?? daysAgo(27)
+  const rows = db
+    .prepare(`
+      SELECT * FROM biometric_daily
+      WHERE user_id = ? AND date >= ? AND date <= ?
+      ORDER BY date, source
+    `)
+    .all(userId, from, to)
+
+  const days = mergeDaily(rows)
+  return c.json({
+    from,
+    to,
+    sources: [...new Set(rows.map((r) => r.source))],
+    rows,
+    days,
+    features: computeFeatures(days),
+  })
+})
+
+app.post('/api/import', requireUser, async (c) => {
+  const userId = c.get('userId')
+  const body = await c.req.json().catch(() => ({}))
+  const rows = Array.isArray(body.rows) ? body.rows.slice(0, 2000) : []
+  const source = validId(body.source) ? body.source : 'import'
+  const written = upsertBiometricRows(userId, source, normaliseUnified(rows))
+  return c.json({ source, received: rows.length, written })
+})
+
+app.get('/api/connections', requireUser, (c) => {
+  const userId = c.get('userId')
+  return c.json({
+    connections: db
+      .prepare('SELECT provider, mode, connected_at, expires_at, revoked_at FROM oauth_connections WHERE user_id = ?')
+      .all(userId),
+  })
+})
 
 app.notFound((c) => c.json({ error: 'not_found' }, 404))
 app.onError((err, c) => {

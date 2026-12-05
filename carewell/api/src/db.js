@@ -93,8 +93,117 @@ CREATE TABLE IF NOT EXISTS audit (
   hash      TEXT,
   prev_hash TEXT
 );
+
+CREATE TABLE IF NOT EXISTS oauth_connections (
+  user_id       TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  provider      TEXT NOT NULL,
+  mode          TEXT NOT NULL DEFAULT 'mock',
+  access_token  TEXT,
+  refresh_token TEXT,
+  expires_at    TEXT,
+  scopes        TEXT,
+  connected_at  TEXT NOT NULL DEFAULT (${now}),
+  revoked_at    TEXT,
+  PRIMARY KEY (user_id, provider)
+);
+
+CREATE TABLE IF NOT EXISTS oauth_states (
+  state      TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  provider   TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (${now}),
+  expires_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sync_runs (
+  id           TEXT PRIMARY KEY,
+  user_id      TEXT NOT NULL,
+  provider     TEXT NOT NULL,
+  started_at   TEXT NOT NULL DEFAULT (${now}),
+  finished_at  TEXT,
+  status       TEXT NOT NULL DEFAULT 'running',
+  rows_written INTEGER NOT NULL DEFAULT 0,
+  error        TEXT
+);
 `
+
+// Columns added after the first release of the schema.
+const EXTRA_COLUMNS = [
+  ['biometric_daily', 'spo2_avg', 'REAL'],
+  ['biometric_daily', 'respiratory_rate', 'REAL'],
+  ['biometric_daily', 'skin_temp_c', 'REAL'],
+  ['biometric_daily', 'sleep_efficiency', 'REAL'],
+  ['biometric_daily', 'deep_sleep_minutes', 'INTEGER'],
+  ['biometric_daily', 'rem_sleep_minutes', 'INTEGER'],
+  ['biometric_daily', 'sleep_midpoint_minutes', 'INTEGER'],
+]
+
+function ensureColumn(table, column, declaration) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all()
+  if (!columns.some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${declaration}`)
+  }
+}
 
 export function initDb() {
   db.exec(SCHEMA)
+  for (const [table, column, declaration] of EXTRA_COLUMNS) {
+    ensureColumn(table, column, declaration)
+  }
+}
+
+export const BIOMETRIC_FIELDS = [
+  'sleep_minutes',
+  'awakenings',
+  'resting_hr',
+  'hrv_ms',
+  'steps',
+  'active_minutes',
+  'spo2_avg',
+  'respiratory_rate',
+  'skin_temp_c',
+  'sleep_efficiency',
+  'deep_sleep_minutes',
+  'rem_sleep_minutes',
+  'sleep_midpoint_minutes',
+]
+
+const NUMERIC = new Set([
+  'sleep_minutes',
+  'awakenings',
+  'resting_hr',
+  'hrv_ms',
+  'steps',
+  'active_minutes',
+  'spo2_avg',
+  'respiratory_rate',
+  'skin_temp_c',
+  'sleep_efficiency',
+  'deep_sleep_minutes',
+  'rem_sleep_minutes',
+  'sleep_midpoint_minutes',
+])
+
+function clean(value) {
+  if (value === undefined || value === null || value === '') return null
+  const n = Number(value)
+  return Number.isFinite(n) ? n : null
+}
+
+export function upsertBiometricRows(userId, source, rows) {
+  const stmt = db.prepare(`
+    INSERT INTO biometric_daily (user_id, date, source, ${BIOMETRIC_FIELDS.join(', ')})
+    VALUES (?, ?, ?, ${BIOMETRIC_FIELDS.map(() => '?').join(', ')})
+    ON CONFLICT(user_id, date, source) DO UPDATE SET
+      ${BIOMETRIC_FIELDS.map((f) => `${f} = COALESCE(excluded.${f}, biometric_daily.${f})`).join(',\n      ')}
+  `)
+  let written = 0
+  for (const row of rows) {
+    if (!row?.date || !/^\d{4}-\d{2}-\d{2}$/.test(row.date)) continue
+    const values = BIOMETRIC_FIELDS.map((f) => (NUMERIC.has(f) ? clean(row[f]) : row[f] ?? null))
+    if (values.every((v) => v === null)) continue
+    stmt.run(userId, row.date, source, ...values)
+    written += 1
+  }
+  return written
 }

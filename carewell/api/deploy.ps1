@@ -23,6 +23,7 @@ rm -f /tmp/carewell-api.tgz
 cd ~/$remoteDir
 test -f .env || cp .env.example .env
 npm install --omit=dev --no-audit --no-fund --silent
+npm test
 mkdir -p ~/.config/systemd/user
 cp deploy/carewell-api.service ~/.config/systemd/user/
 systemctl --user daemon-reload
