@@ -51,7 +51,32 @@ All `/api/*` except `/api/session`, `/api/ping`, `/api/providers` need
 | `fitbit-legacy` | legacy | turned off 2 Nov 2026 |
 
 `POST /api/connect/:provider` with `{"mode":"mock"}` works for every provider that has demo data.
-With `{"mode":"live"}` only `oura` is accepted until the others are wired.
+With `{"mode":"live"}` Oura, Withings and WHOOP are accepted once their credentials are set.
+
+### Turning on live OAuth
+
+Create the app in the vendor dashboard, register the exact redirect URI, then add the keys to
+`.env` on the server and restart.
+
+| Provider | Redirect URI | Scopes | Notes |
+|---|---|---|---|
+| Oura | `https://carewell-api.bearsystems.co.uk/api/oauth/oura/callback` | `daily heartrate spo2 personal` | PKCE S256 is generated server-side |
+| Withings | `https://carewell-api.bearsystems.co.uk/api/oauth/withings/callback` | `user.info,user.metrics,user.activity,user.sleepevents` | set `WITHINGS_DEMO=true` to auto-login the vendor demo user (no device needed) |
+| WHOOP | `https://carewell-api.bearsystems.co.uk/api/oauth/whoop/callback` | `offline read:recovery read:cycles read:sleep read:profile` | `offline` is required for refresh |
+
+```bash
+OURA_CLIENT_ID=...
+OURA_CLIENT_SECRET=...
+WITHINGS_CLIENT_ID=...
+WITHINGS_CLIENT_SECRET=...
+WITHINGS_DEMO=true
+WHOOP_CLIENT_ID=...
+WHOOP_CLIENT_SECRET=...
+```
+
+`APP_URL` must be the deployed PWA URL, because the callback redirects there after a successful
+connection. `PUBLIC_API_URL` must be the public API URL, because it is sent to the vendor as the
+redirect base.
 
 ## Local
 
