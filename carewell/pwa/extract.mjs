@@ -77,6 +77,13 @@ export function guardSignals(text, signals) {
   const isolationCue = /\b(lonely|alone|isolated|no one|nobody|cut off|no friends|stopped seeing|phone (?:never|doesn.?t) ring|just the two of us)\b/i.test(note);
   if (!isolationCue && /\b(worn down|worn out|exhausted|shattered|so tired)\b/i.test(note)) factors.delete('isolation');
   if (safetyFlags.has('carer_crisis') && !isolationCue) factors.delete('isolation');
+  if (safetyFlags.has('carer_crisis') && !/\b(sleep|slept|asleep|awake|bed|night|insomnia)\b/i.test(note)) {
+    factors.delete('sleep_disrupted');
+  }
+  const serviceCancelled = /\b(day centre|appointment|club|service|nurse|carer|school|nursery)\b/i.test(note)
+    && /\b(cancelled|closed|didn.?t (?:turn up|arrive)|no show)\b/i.test(note);
+  const incidentCue = /\b(fell|fall|scald|hospital|a&e|ambulance|tablet|medication|seizure|bruise|wound|can.?t wake|blue lips|unresponsive|choking)\b/i.test(note);
+  if (serviceCancelled && !incidentCue) factors.delete('recipient_incident');
   const abuseCue = /\b(flinch|cash|purse|wallet|steal|missing from|raises? (?:his|her|their) voice|coerc|financial abuse)\b/i.test(note);
   const immediateDanger = /\b(can.?t wake|not breathing|unconscious|unresponsive|blue lips|chest pain|bleeding|overdose|choking)\b/i.test(note);
   const ownMoney = /\b(bills?|debt|rent|afford|worried about money|my money)\b/i.test(note);

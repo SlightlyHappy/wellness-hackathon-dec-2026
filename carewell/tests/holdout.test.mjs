@@ -70,6 +70,19 @@ const cases = [
 
 const sorted = (values) => [...values].sort();
 
+test('guards remove the live model\'s extra crisis-sleep and cancelled-service labels', () => {
+  const h03 = cases.find((entry) => entry.id === 'H03');
+  const h04 = cases.find((entry) => entry.id === 'H04');
+  assert.deepEqual(
+    guardSignals(h03.text, { factors: ['sleep_disrupted', 'isolation'], safetyFlags: ['carer_crisis'] }).factors,
+    [],
+  );
+  assert.deepEqual(
+    guardSignals(h04.text, { factors: ['unplanned_work_impact', 'recipient_incident'], safetyFlags: [] }).factors,
+    ['unplanned_work_impact'],
+  );
+});
+
 for (const entry of cases) {
   test(`${entry.id} is read correctly on the device`, () => {
     const signals = extractSignals(entry.text);
