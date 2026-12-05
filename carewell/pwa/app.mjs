@@ -164,7 +164,7 @@ async function startDemo() {
   await enterApp();
   toast(synced
     ? 'Demo account ready. Everything here is synthetic.'
-    : 'Demo running locally. Server sync is unavailable, records still save here.');
+    : 'Demo running locally. Device signals are unavailable; your notes still save here.');
 }
 
 async function startAccount(event) {
@@ -190,7 +190,7 @@ async function startAccount(event) {
   await enterApp();
   toast(synced
     ? `Welcome, ${name.split(/\s+/)[0]}. Your records stay on this device.`
-    : 'Account created on this device. Server sync is unavailable right now.');
+    : 'Account created on this device. Device signals are unavailable right now.');
 }
 
 async function continueAccount() {

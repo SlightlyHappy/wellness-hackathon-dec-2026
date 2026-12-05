@@ -114,5 +114,7 @@ changes.
 - Biometrics and provider connections are synthetic. No vendor credentials are configured.
 - There is no cloud backup: clearing site data removes the diary. The evidence report is
   supporting evidence, not a clinical assessment or a benefit decision.
+- The demo photography comes from the Framer project's placeholder imagery. Replace or license it
+  before any public production use. Satoshi is served under the Fontshare free licence.
 - The council view is static demo data; production would read only the aggregate gate.
 - Consent toggles are demo preferences, not an auditable consent record.

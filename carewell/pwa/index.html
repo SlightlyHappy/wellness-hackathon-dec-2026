@@ -67,7 +67,7 @@
       <section class="hero" aria-labelledby="hero-heading">
         <div class="hero-copy">
           <p class="eyebrow">For unpaid carers in England and Wales</p>
-          <h1 id="hero-heading">Caring is a full-time job. <em>Carewell makes it visible.</em></h1>
+          <h1 id="hero-heading">Caring is a <span class="nowrap">full-time</span> job. <em>Carewell makes it visible.</em></h1>
           <p class="lede">Say how today went in a sentence. Carewell turns it into a care record, shows you the weeks that are stacking up, and points to the support you may be owed. No dashboards to keep on top of. No diagnosis.</p>
           <div class="hero-actions">
             <button class="btn btn-primary btn-lg" id="hero-demo" type="button">Try the demo<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
@@ -78,22 +78,17 @@
         </div>
 
         <div class="hero-visual" aria-hidden="true">
-          <div class="phone">
-            <div class="phone-bar"><span></span><span></span><span></span></div>
-            <div class="phone-body">
-              <div class="phone-head"><span class="phone-eyebrow">Sunday · this week</span><span class="phone-avatar">S</span></div>
-              <p class="phone-greeting">Good evening, Sam</p>
-              <div class="demo-tier" data-tier="yellow2">
-                <span class="tier-badge" data-tier="yellow2"><svg class="icon"><use href="#i-alert"/></svg> Under strain</span>
-                <strong>Three things stacked up this week</strong>
-                <p>Sleep is 4h 20m below your usual, and care interrupted work twice.</p>
-                <div class="demo-bars"><span style="width:86%"></span><span style="width:58%"></span><span style="width:44%"></span></div>
-              </div>
-              <div class="demo-signal"><svg class="icon"><use href="#i-moon"/></svg><span>Sleep</span><strong>4h 20m debt</strong></div>
-              <div class="demo-signal"><svg class="icon"><use href="#i-walk"/></svg><span>Steps</span><strong>38% below usual</strong></div>
-              <div class="demo-chip"><svg class="icon"><use href="#i-support"/></svg> You may be able to get a carer's assessment</div>
-            </div>
-          </div>
+          <figure class="hero-media">
+            <img src="./images/family-reading.jpg" alt="" width="1600" height="1200">
+            <figcaption class="float-card" data-tier="yellow2">
+              <span class="tier-badge" data-tier="yellow2"><svg class="icon"><use href="#i-alert"/></svg> Under strain</span>
+              <strong>Three things stacked up this week</strong>
+              <p>Sleep is 4h 20m below your usual. Care interrupted work twice.</p>
+              <div class="float-row"><span>Sleep debt</span><b>4h 20m</b></div>
+              <div class="float-row"><span>Resting heart rate</span><b>+6 bpm</b></div>
+              <div class="float-row"><span>You may be able to get</span><b>Carer's assessment</b></div>
+            </figcaption>
+          </figure>
           <div class="hero-note">
             <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
             <span>Built from a 30-second voice note. No forms first.</span>
@@ -135,6 +130,22 @@
         </ol>
       </section>
 
+      <section class="section editorial" aria-labelledby="evidence-heading">
+        <figure class="editorial-media">
+          <img src="./images/home-visit.jpg" alt="A nurse checking the blood pressure of an older woman at her kitchen table." width="1600" height="900">
+        </figure>
+        <div class="editorial-copy">
+          <p class="eyebrow">Evidence, not admin</p>
+          <h2 id="evidence-heading">The record you already wrote becomes the case you can make.</h2>
+          <p class="lede">Choose a council assessment, NHS Continuing Healthcare, a personal health budget or Carer's Allowance. Carewell lays out the entries that speak to that route, next to the official guidance, so you can check it before you share it.</p>
+          <ul class="inline-list">
+            <li>Built on your device</li>
+            <li>Printed, never emailed</li>
+            <li>Not a statutory report</li>
+          </ul>
+        </div>
+      </section>
+
       <section class="section" aria-labelledby="features-heading">
         <p class="eyebrow">What you get</p>
         <h2 id="features-heading">Built for the weeks that don't let up.</h2>
@@ -169,6 +180,15 @@
             <h3>Works on the ward wifi</h3>
             <p>Install it to your home screen. It keeps working offline. Your diary never leaves the device.</p>
           </article>
+        </div>
+      </section>
+
+      <section class="photo-band" aria-labelledby="photo-band-heading">
+        <img src="./images/family-visit.jpg" alt="A father holding his daughter while a clinician listens with a stethoscope." width="1600" height="900">
+        <div class="photo-band-copy">
+          <p class="eyebrow">For the whole family</p>
+          <h2 id="photo-band-heading">Care is love with a paperwork problem.</h2>
+          <p>Carewell does the paperwork, so the caring has more room.</p>
         </div>
       </section>
 
