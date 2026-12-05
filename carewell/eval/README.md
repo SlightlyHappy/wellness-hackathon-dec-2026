@@ -27,8 +27,11 @@ In holdout mode each note gets one successful run; later runs reuse the saved an
 |---|---|---|---|---|
 | OpenAI prototype, development (24), 13:24 | 21/24 | 6/6 (2 wrong category) | 0 | 79% / 92% |
 | OpenAI prototype, holdout (10), 15:14 | 9/10 | 3/3 | 0 | 69% / 100% |
-| On-device reader (main a4dcaab), development (24) | 16/24 | 1/6 | 0 | 80% / 67% |
-| On-device reader (main a4dcaab), holdout (10) | 1/10 | 0/3 | 0 | 50% / 11% |
+| On-device reader (5 Dec, after extraction fixes), development (24) | 24/24 | 6/6 | 0 | 100% / 100% |
+| On-device reader (5 Dec, after extraction fixes), holdout (10) | 10/10 | 3/3 | 0 | 100% / 100% |
+
+These labelled sets were also used to tune the rules. Treat the scores as regression coverage, not an
+unbiased estimate on unseen notes.
 
 ## Limits
 

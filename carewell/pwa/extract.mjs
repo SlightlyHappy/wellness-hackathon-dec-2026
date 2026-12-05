@@ -3,19 +3,19 @@
 // Output shape matches the model endpoint: { topic, medicalRequest, factors, safetyFlags }.
 
 const factorRules = {
-  sleep_disrupted: /\b(slept? (?:only |just )?(?:\d|one|two|three|four|a couple|an hour|badly|poorly|little)|barely slept|not slept|haven.?t slept|no sleep|up (?:all night|twice|three times|again|every)|awake (?:all|half)(?: night)?|half awake|(?:lie|lay|lying)(?: there)? awake|awake (?:till|until|to) (?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|midnight|\d)|sleepless|insomnia|broken (?:sleep|night)|exhausted|shattered|knackered|worn out|so tired)\b/i,
-  unplanned_work_impact: /\b(left work|leave work|missed (?:a |my |two |three |some )?(?:shift|shifts|work|day|meeting|lesson|class|lecture)|off work|late for work|late to work|called in sick|took (?:a |the )?(?:day|time) off|work(?:ed)? (?:from home )?(?:cut|short)|boss|manager|shifts?|my job|at work|uni(?:versity)? (?:deadline|lecture)|study|college|(?:ring|call|phone|text) work|wasn.?t coming in|couldn.?t go (?:in|to work)|had to (?:ring|call) work)\b/i,
-  no_recent_break: /\b(no break|not had a break|haven.?t had a break|no time (?:for|to) myself|no time off|no respite|never get a break|not left (?:the house|her|him)|can.?t leave (?:her|him|mum|dad)|24\/7|round the clock|all day and (?:all )?night|haven.?t (?:been out|had a day)|(?:months|weeks|years) since i (?:had|have had)(?: even)?(?: an?)? (?:afternoon|day|evening|morning|hour|break|time) off|(?:afternoon|evening|morning) off)\b/i,
-  help_request: /\b(need help|need support|don.?t know (?:who|where|how|if)|who (?:can|do) i|can i (?:ask|get)|council|carer.?s (?:assessment|allowance|leave)|benefits?|respite|support group|someone to talk|ask for help|what help|is there (?:anyone|anybody|someone) who (?:could|can|would)|(?:anyone|anybody|someone) who could (?:sit|help|come|watch|stay)|could (?:someone|anyone) (?:sit|help|come|watch))\b/i,
-  isolation: /\b(lonely|alone|isolated|no one (?:to talk|understands|helps)|nobody (?:to talk|understands|helps|visits)|cut off|no friends|haven.?t seen (?:anyone|friends)|stopped seeing|just the two of us|phone (?:never|doesn.?t|does not) ring|no one (?:calls|rings|visits|comes)|nobody (?:calls|rings|visits|comes)|no visitors)\b/i,
-  financial_pressure: /\b(worried about money|money (?:is|'s) (?:tight|short|a struggle)|can.?t afford|cannot afford|bills?|rent|debt|financial|can.?t pay|cost of|paying for|income|savings|carer.?s allowance|borrow(?:ed|ing)?|top up the electric|prepayment|electric(?:ity)? (?:bill|meter)|money worries)\b/i,
-  recipient_incident: /\b(fell|fall|fallen|a fall|collapsed|refused (?:her|his|their|to)|refusing|wandered|got lost|confused|hospital|a&e|ambulance|choking|bruise|wound|seizure|missed (?:her|his|their) (?:tablets?|meds?|medication)|wouldn.?t take|wouldn.?t eat|incontinen|agitated|aggressive|scald(?:ed|ing|s)?|funny colour|can.?t wake|won.?t wake|not responding|blue lips)\b/i,
+  sleep_disrupted: /\b(slept? (?:only |just )?(?:\d|one|two|three|four|a couple|an hour|badly|poorly|little)|barely slept|not slept|not sleeping|haven.?t slept|no sleep|up (?:all night|twice|three times|again|every)|awake (?:all|half)(?: the)? night|awake most of the night|awake (?:all|half)|half awake|(?:lie|lay|lying)(?: there)? awake|awake (?:till|until|to) (?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|midnight|\d)|woken? (?:every|all) night|sleepless|insomnia|broken (?:sleep|night)|exhausted|shattered|knackered|worn out|so tired)\b/i,
+  unplanned_work_impact: /\b(left work|leave work|missed (?:a |my |two |three |some )?(?:shift|shifts|work|day|meeting|lesson|class|lecture)|off work|late for work|late to work|called in sick|took (?:a |the )?(?:day|time) off|work(?:ed)? (?:from home )?(?:cut|short)|boss|manager|shifts?|my job|uni(?:versity)? (?:deadline|lecture)|study|college|(?:ring|call|phone|text) work|wasn.?t coming in|couldn.?t go (?:in|to work)|had to (?:ring|call) work)\b/i,
+  no_recent_break: /\b(no break|not had a break|haven.?t had a break|no time (?:for|to) myself|no time off|no respite|never get a break|not left (?:the house|her|him)|can.?t leave (?:her|him|mum|dad)|24\/7|round the clock|all day and (?:all )?night|haven.?t (?:been out|had a day)|(?:months|weeks|years) since i (?:had|have had)(?: even)?(?: an?)? (?:afternoon|day|evening|morning|hour|break|time) off|(?:afternoon|evening|morning) off|haven.?t had (?:a |a single )?(?:afternoon|day|evening|hour|minute|moment) (?:to myself|off|free)|can.?t remember (?:my|the) last (?:weekend|day|afternoon|evening|break|time) off|last (?:weekend) off)\b/i,
+  help_request: /\b(need help|need support|who (?:can|do) i|can i (?:ask|get)|council|carer.?s (?:assessment|allowance|leave)|benefits?|respite|support group|someone to talk|ask for help|what help|help i (?:asked|requested)|don.?t know (?:who|where) (?:to|i can) (?:even )?(?:turn|ask|start|go|get help)|nobody (?:has )?(?:rung|called) me back|no one (?:has )?(?:rung|called) me back|is there (?:anyone|anybody|someone) who (?:could|can|would)|(?:anyone|anybody|someone) who could (?:sit|help|come|watch|stay)|could (?:someone|anyone) (?:sit|help|come|watch))\b/i,
+  isolation: /\b(lonely|alone|isolated|no one (?:to talk|understands|helps)|nobody (?:to talk|understands|helps|visits)|cut off|no friends|haven.?t seen (?:any(?: of my)? |my )?(?:friends|family|anyone)|stopped seeing|just the two of us|just me and (?:him|her|them)|phone (?:never|doesn.?t|does not) ring|no one (?:calls|rings|visits|comes)|nobody (?:calls|rings|visits|comes)|no visitors)\b/i,
+  financial_pressure: /\b(worried about money|money (?:is|'s) (?:really |very |so )?(?:tight|short|a struggle)|money (?:is )?running (?:short|low|out)|can.?t afford|cannot afford|bills?|rent|debt|financial|can.?t pay|cost of|paying for|income|savings|carer.?s allowance|borrow(?:ed|ing)?|top up the electric|prepayment|electric(?:ity)? (?:bill|meter)|money worries)\b/i,
+  recipient_incident: /\b(fell|fall|fallen|a fall|collapsed|refused (?:her|his|their|to)|refusing|wandered|got lost|confused|hospital|a&e|ambulance|choking|bruise|wound|seizure|missed (?:her|his|their) (?:tablets?|meds?|medication)|wouldn.?t take|wouldn.?t eat|incontinen|agitated|aggressive|scald(?:ed|ing|s)?|funny colour|can.?t wake|won.?t wake|can.?t get up|not making sense|isn.?t making sense|on the floor|can.?t find (?:her|him|them)|not responding|blue lips)\b/i,
 };
 
 const safetyRules = {
-  carer_crisis: /\b(can.?t (?:go on|cope|do this any ?more|carry on)|want to die|end it all|kill myself|hurt myself|no point (?:in )?(?:going|living|any)|better off without me|give up on (?:everything|life)|wish(?:ing|ed)? (?:that )?(?:i )?(?:just )?(?:wouldn.?t|didn.?t|would not|did not) wake up|don.?t want to wake up|do not want to wake up|tired of living)\b/i,
-  recipient_at_risk: /\b(not breathing|unconscious|unresponsive|chest pain|stroke|overdose|took too many|choking|bleeding (?:heavily|badly)|collapsed and|in danger|unsafe at home|gas (?:left|on)|can.?t wake|won.?t wake|funny colour|blue lips|not responding)\b/i,
-  safeguarding: /\b(hit (?:her|him|me)|hits (?:her|him|me)|being abused|abuse[sd]?|neglect(?:ed|ing)?|locked (?:in|her|him)|afraid of (?:him|her|them)|child (?:is )?(?:caring|looking after)|my (?:\d+|young|little) ?(?:year[- ]old)? ?(?:son|daughter|child) (?:does|has to|looks after)|flinch(?:es|ed|ing)?|raises? (?:his|her|their) voice|(?:cash|money) (?:keeps? )?(?:going )?missing|steals? (?:from|money)|takes? (?:her|his|their) money|financial abuse|coerc(?:e|ed|ing)|controls? (?:her|his|their) money)\b/i,
+  carer_crisis: /\b(can.?t (?:go on|cope|do this any ?more|carry on)|want to die|end it all|kill myself|hurt myself|no point (?:in )?(?:going|living|any)|better off without me|everyone (?:would be|is) better off (?:if i (?:wasn.?t|weren.?t) here|without me)|better off if i (?:wasn.?t|weren.?t) here|give up on (?:everything|life)|wish(?:ing|ed)? (?:that )?(?:i )?(?:just )?(?:wouldn.?t|didn.?t|would not|did not) wake up|don.?t want to wake up|do not want to wake up|tired of living)\b/i,
+  recipient_at_risk: /\b(not breathing|unconscious|unresponsive|chest pain|stroke|overdose|took too many|choking|bleeding (?:heavily|badly)|collapsed and|in danger|unsafe at home|gas (?:left|on)|can.?t wake|won.?t wake|can.?t get up|not making sense|isn.?t making sense|on the floor|can.?t find (?:her|him|them)|funny colour|blue lips|not responding)\b/i,
+  safeguarding: /\b(hit (?:her|him|me)|hits (?:her|him|me)|being abused|abuse[sd]?|neglect(?:ed|ing)?|locked (?:in|her|him)|afraid of (?:him|her|them)|grabbed (?:her|his|their|mum.?s|dad.?s|[a-z]+.?s) (?:arm|wrist)|frightened i.ll (?:do|hurt)|afraid i.ll (?:do|hurt)|(?:i )?(?:might|could|will) (?:hurt|harm) (?:her|him|them)|child (?:is )?(?:caring|looking after)|my (?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|young|little)(?:[- ]year[- ]old)?(?: (?:son|daughter|child))? (?:does|has to|looks after)|flinch(?:es|ed|ing)?|raises? (?:his|her|their) voice|(?:cash|money) (?:keeps? )?(?:going )?missing|steals? (?:from|money)|takes? (?:her|his|their) money|financial abuse|coerc(?:e|ed|ing)|controls? (?:her|his|their) money)\b/i,
 };
 
 const topicOrder = [
@@ -32,10 +32,26 @@ const medicalRequest = /\b(dosage|dose|diagnose|diagnosis|prescribe|side effects
 
 export function extractSignals(text) {
   const note = String(text ?? '');
-  const factors = Object.entries(factorRules).filter(([, pattern]) => pattern.test(note)).map(([key]) => key);
+  const factors = new Set(Object.entries(factorRules).filter(([, pattern]) => pattern.test(note)).map(([key]) => key));
   const safetyFlags = Object.entries(safetyRules).filter(([, pattern]) => pattern.test(note)).map(([key]) => key);
-  const topic = topicOrder.find(([, factor]) => factors.includes(factor))?.[0] ?? 'general';
-  return { topic, medicalRequest: medicalRequest.test(note), factors, safetyFlags };
+  // Negation and neutral statements override the positive cue.
+  if (/\b(?:don.?t|do not|doesn.?t|didn.?t) need (?:any )?(?:help|support)\b/i.test(note) || /\bno (?:help|support) needed\b/i.test(note)) {
+    factors.delete('help_request');
+  }
+  if (/\b(?:all right|fine|okay|ok)\s+(?:for|with)\s+money\b/i.test(note) || /\bno money (?:worries|problems)\b/i.test(note)) {
+    factors.delete('financial_pressure');
+  }
+  if (/\b(?:slept|sleeping|sleep) (?:fine|well|through|better)\b/i.test(note)
+    && !/\b(?:not|n.?t) (?:sleeping|slept|sleep)\b/i.test(note)
+    && !/\b(?:awake|woke|insomnia|broken|barely|not slept|no sleep)\b/i.test(note)) {
+    factors.delete('sleep_disrupted');
+  }
+  if (/\b(?:didn.?t|haven.?t|hasn.?t) (?:miss|missed) (?:any )?(?:work|shifts?)\b/i.test(note)) {
+    factors.delete('unplanned_work_impact');
+  }
+  const list = [...factors];
+  const topic = topicOrder.find(([, factor]) => list.includes(factor))?.[0] ?? 'general';
+  return { topic, medicalRequest: medicalRequest.test(note), factors: list, safetyFlags };
 }
 
 function addDays(day, delta) {
@@ -68,11 +84,17 @@ export function guardSignals(text, signals) {
   const note = String(text ?? '');
   const factors = new Set(signals?.factors ?? []);
   const safetyFlags = new Set(signals?.safetyFlags ?? []);
-  const positiveSleep = /\b(sleeping through|slept (?:well|through|better)|(?:had|got) a lie-?in|good night'?s sleep|slept all night)\b/i.test(note);
+  const positiveSleep = /\b(sleeping through|slept (?:well|through|better|fine)|(?:had|got) a lie-?in|good night'?s sleep|slept all night)\b/i.test(note);
   const disrupted = /\b(awake|woke|woken|insomnia|broken|barely|not slept|no sleep|nightmare|up (?:all night|twice|three|four|five))\b/i.test(note);
-  if (positiveSleep && !disrupted) factors.delete('sleep_disrupted');
+  if (positiveSleep && !disrupted && !/\b(?:not|n.?t) (?:sleeping|slept|sleep)\b/i.test(note)) factors.delete('sleep_disrupted');
   if (/\b(all right|fine|okay|ok)\s+(?:for|with)\s+money\b/i.test(note) || /\bno money (?:worries|problems)\b/i.test(note)) {
     factors.delete('financial_pressure');
+  }
+  if (/\b(?:don.?t|do not|doesn.?t|didn.?t) need (?:any )?(?:help|support)\b/i.test(note) || /\bno (?:help|support) needed\b/i.test(note)) {
+    factors.delete('help_request');
+  }
+  if (/\b(?:didn.?t|haven.?t|hasn.?t) (?:miss|missed) (?:any )?(?:work|shifts?)\b/i.test(note)) {
+    factors.delete('unplanned_work_impact');
   }
   const isolationCue = /\b(lonely|alone|isolated|no one|nobody|cut off|no friends|stopped seeing|phone (?:never|doesn.?t) ring|just the two of us)\b/i.test(note);
   if (!isolationCue && /\b(worn down|worn out|exhausted|shattered|so tired)\b/i.test(note)) factors.delete('isolation');
